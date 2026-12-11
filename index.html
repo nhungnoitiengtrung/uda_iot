@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài Thi Thành Phần IoT — Lớp EE-24A &amp; EE-24B</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    .no-select {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+    .watermark-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      overflow: hidden;
+      opacity: 0.055;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4rem;
+      padding: 2rem;
+      transform: rotate(-22deg) scale(1.25);
+    }
+    .watermark-item {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #0f172a;
+      white-space: nowrap;
+      text-align: center;
+      letter-spacing: 0.06em;
+    }
+    .option-card {
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+    }
+    .option-card:active {
+      transform: scale(0.995);
+    }
+    @keyframes pulse-urgent {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .timer-urgent {
+      animation: pulse-urgent 0.8s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Dynamic Watermark (Active during exam) -->
+  <div id="watermarkLayer" class="watermark-layer hidden" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="cpu" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="headerExamTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate">
+            Thi Thành Phần Thiết Bị IoT — EE-24A &amp; EE-24B
+          </h1>
+          <p class="text-xs text-slate-500 truncate">
+            30 câu trắc nghiệm • Đảo đề &amp; đáp án riêng theo MSSV
+          </p>
+        </div>
+      </div>
+
+      <!-- Exam Live Status Badges (Shown during exam) -->
+      <div id="headerExamStats" class="hidden items-center gap-2 sm:gap-3 shrink-0">
+        <div id="violationBadge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200" title="Số lần rời khỏi tab thi">
+          <i data-lucide="shield-alert" class="w-3.5 h-3.5 text-amber-600"></i>
+          <span>Rời tab: <strong id="headerViolationCount">0</strong>/<span id="headerMaxViolations">3</span></span>
+        </div>
+        <div id="totalTimerBadge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-bold border border-indigo-200 font-mono">
+          <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+          <span id="totalTimerText">00:00</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: LOGIN / START SCREEN ==================== -->
+    <section id="loginView" class="space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-indigo-600 to-slate-900 px-6 py-6 text-white">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-semibold backdrop-blur-sm">Bài thi lấy điểm thành phần</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-100 text-xs font-semibold border border-emerald-300/30">Lớp EE-24A &amp; EE-24B</span>
+          </div>
+          <h2 id="loginExamTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight">Thi Thành Phần Thiết Bị IoT — EE-24A &amp; EE-24B</h2>
+          <p class="text-indigo-100 text-sm mt-1">
+            Điền chính xác thông tin cá nhân và mã ca thi giảng viên cung cấp để bắt đầu làm bài.
+          </p>
+        </div>
+
+        <div class="p-6 grid grid-cols-1 lg:grid-cols-5 gap-6">
+          <!-- Student Form -->
+          <form id="startExamForm" class="lg:col-span-3 space-y-4">
+            <div>
+              <label for="inputName" class="block text-sm font-semibold text-slate-700 mb-1">Họ và tên sinh viên <span class="text-rose-500">*</span></label>
+              <input id="inputName" type="text" required autocomplete="name" placeholder="VD: Nguyễn Văn An" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm transition" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="inputMssv" class="block text-sm font-semibold text-slate-700 mb-1">Mã số sinh viên (MSSV) <span class="text-rose-500">*</span></label>
+                <input id="inputMssv" type="text" required placeholder="VD: 66130125" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-mono uppercase transition" />
+              </div>
+              <div>
+                <label for="inputClass" class="block text-sm font-semibold text-slate-700 mb-1">Lớp học phần <span class="text-rose-500">*</span></label>
+                <select id="inputClass" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm bg-white transition">
+                  <option value="EE-24A">EE-24A</option>
+                  <option value="EE-24B">EE-24B</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="inputPasscode" class="block text-sm font-semibold text-slate-700 mb-1">Mã ca thi (Giảng viên cấp tại lớp) <span class="text-rose-500">*</span></label>
+              <input id="inputPasscode" type="text" required placeholder="Nhập mã ca thi..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-mono uppercase transition" />
+            </div>
+
+            <div id="loginError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+
+            <div class="pt-1">
+              <button type="submit" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span>Bắt đầu làm bài (30 câu)</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Rules Summary -->
+          <div class="lg:col-span-2 bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-3.5 text-xs sm:text-sm">
+            <h3 class="font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4 text-indigo-600"></i>
+              Quy chế làm bài
+            </h3>
+            <ul class="space-y-2.5 text-slate-600">
+              <li class="flex items-start gap-2">
+                <i data-lucide="layers" class="w-4 h-4 text-indigo-500 shrink-0 mt-0.5"></i>
+                <span><strong class="text-slate-800" id="ruleTotalQuestions">30 câu hỏi</strong> trắc nghiệm về thiết bị IoT.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="timer" class="w-4 h-4 text-indigo-500 shrink-0 mt-0.5"></i>
+                <span>Giới hạn <strong class="text-slate-800" id="rulePerQuestion">30 giây/câu</strong>. Hết giờ tự chuyển câu tiếp theo, <strong class="text-slate-800">không quay lại</strong>.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="shuffle" class="w-4 h-4 text-indigo-500 shrink-0 mt-0.5"></i>
+                <span>Thứ tự câu hỏi và đáp án A/B/C/D được xáo trộn riêng theo MSSV.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="eye-off" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                <span>Không chuyển tab hoặc rời màn hình. Quá <strong class="text-slate-800" id="ruleMaxViolations">3 lần</strong> hệ thống tự động thu bài.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="user-check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                <span>Mỗi MSSV chỉ được ghi nhận <strong>01 lần nộp duy nhất</strong> trong mỗi ca thi.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: EXAM SCREEN ==================== -->
+    <section id="examView" class="hidden space-y-5 no-select">
+      <!-- Progress & Per-Question Timer Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-bold">
+              Câu <span id="currentQuestionNum">1</span> / <span id="totalQuestionNum">30</span>
+            </span>
+            <span id="questionCategoryTag" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
+              Thiết bị IoT
+            </span>
+            <span id="examCodeDisplay" class="hidden sm:inline-block px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-500 text-xs font-mono">
+              Mã đề: EE24-0000
+            </span>
+          </div>
+
+          <div id="questionTimerBox" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-mono font-bold text-sm">
+            <i data-lucide="hourglass" class="w-4 h-4"></i>
+            <span>Còn <span id="questionTimerText">30</span>s</span>
+          </div>
+        </div>
+
+        <!-- Per-question countdown bar -->
+        <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="questionTimerBar" class="h-full bg-emerald-500 transition-all duration-1000 ease-linear" style="width: 100%"></div>
+        </div>
+
+        <!-- Overall progress dots -->
+        <div id="progressDots" class="flex items-center gap-1 pt-1 overflow-x-auto"></div>
+      </div>
+
+      <!-- Question Content Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+        <div id="questionPrompt" class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed"></div>
+
+        <!-- Options List -->
+        <div id="optionsContainer" class="space-y-3"></div>
+
+        <!-- Footer Controls -->
+        <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs text-slate-500 flex items-center gap-1.5">
+            <i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400"></i>
+            <span>Thí sinh: <strong id="examStudentInfo" class="text-slate-700"></strong></span>
+          </div>
+
+          <div class="flex items-center gap-2.5 ml-auto">
+            <button id="nextQuestionBtn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+              <span id="nextBtnLabel">Câu tiếp theo</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULT SCREEN ==================== -->
+    <section id="resultView" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 px-6 py-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold border border-emerald-400/30 mb-2">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+              <span id="resultStatusLabel">Đã hoàn thành bài thi</span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold">Biên Bản Kết Quả Điểm Thành Phần</h2>
+            <p id="resultStudentLine" class="text-slate-300 text-sm mt-1"></p>
+          </div>
+
+          <div class="bg-white/10 border border-white/15 rounded-2xl px-5 py-3.5 text-center shrink-0">
+            <div class="text-xs uppercase tracking-wider text-slate-300 font-semibold">Điểm hệ 10</div>
+            <div id="resultScoreTen" class="text-3xl sm:text-4xl font-extrabold text-emerald-400 font-mono mt-0.5">0.00</div>
+          </div>
+        </div>
+
+        <div class="p-6 space-y-5">
+          <!-- Key Metrics Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500">Số câu đúng</div>
+              <div id="resultCorrectRatio" class="text-lg font-bold text-slate-900 font-mono mt-0.5">0 / 30</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500">Mã đề theo MSSV</div>
+              <div id="resultExamCode" class="text-lg font-bold text-indigo-700 font-mono mt-0.5">EE24-0000</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500">Thời gian làm</div>
+              <div id="resultDuration" class="text-lg font-bold text-slate-900 font-mono mt-0.5">00:00</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500">Số lần rời tab</div>
+              <div id="resultViolations" class="text-lg font-bold text-slate-900 font-mono mt-0.5">0</div>
+            </div>
+          </div>
+
+          <!-- Submission Sync Banner -->
+          <div id="syncStatusBox" class="p-4 rounded-xl border flex items-start gap-3 text-sm">
+            <i data-lucide="database" class="w-5 h-5 shrink-0 mt-0.5"></i>
+            <div class="space-y-1 flex-1">
+              <div id="syncStatusTitle" class="font-bold">Đang lưu điểm lên hệ thống...</div>
+              <div id="syncStatusDesc" class="text-xs opacity-90"></div>
+            </div>
+            <button id="retrySyncBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+              Gửi lại
+            </button>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="downloadReceiptBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Tải biên bản (.json)</span>
+              </button>
+              <button id="toggleReviewBtn" type="button" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                <i data-lucide="list-checks" class="w-4 h-4"></i>
+                <span>Xem chi tiết bài làm</span>
+              </button>
+            </div>
+            <span class="text-xs text-slate-400">Chụp màn hình biên bản này để lưu đối chiếu nếu cần.</span>
+          </div>
+
+          <!-- Optional Detailed Review (Controlled by EXAM_CONFIG.SHOW_REVIEW_AFTER_SUBMIT) -->
+          <div id="reviewContainer" class="hidden space-y-3 pt-3 border-t border-slate-200"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODAL: TAB SWITCH WARNING ==================== -->
+  <div id="warningModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-center gap-3 text-amber-600">
+        <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-900 text-base">Cảnh báo rời khỏi màn hình thi!</h3>
+          <p class="text-xs text-slate-500">Hệ thống đã ghi nhận vào biên bản điểm.</p>
+        </div>
+      </div>
+      <p id="warningModalMessage" class="text-sm text-slate-700 leading-relaxed"></p>
+      <button id="closeWarningBtn" type="button" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm transition cursor-pointer">
+        Đã hiểu, tiếp tục làm bài
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRM UNANSWERED ==================== -->
+  <div id="confirmNextModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <h3 class="font-bold text-slate-900 text-base">Bạn chưa chọn đáp án cho câu này</h3>
+      <p class="text-sm text-slate-600">
+        Sau khi chuyển sang câu tiếp theo bạn sẽ <strong>không thể quay lại</strong>. Bạn có chắc muốn bỏ qua câu này không?
+      </p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button id="cancelSkipBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm cursor-pointer">
+          Ở lại chọn đáp án
+        </button>
+        <button id="confirmSkipBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm cursor-pointer">
+          Vẫn chuyển tiếp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // CẤU HÌNH CA THI & SUPABASE (CHỈ CẦN DÁN URL + ANON KEY VÀO 2 DÒNG DƯỚI)
+    // =========================================================================
+    const EXAM_CONFIG = {
+      EXAM_TITLE: "Thi Thành Phần Thiết Bị IoT — EE-24A & EE-24B",
+      PASSCODE: "EE24IOT",              // Đổi mã ca thi trước khi phát cho lớp
+      SECONDS_PER_QUESTION: 30,         // 30 câu × 30 giây = tối đa 15 phút
+      MAX_VIOLATIONS: 3,                // Số lần rời tab tối đa trước khi tự động thu bài
+      SHOW_REVIEW_AFTER_SUBMIT: false,  // Giữ false khi thi thật để tránh lộ đáp án
+      LOCK_DEVICE_AFTER_SUBMIT: true,   // Khóa không cho làm lại trên cùng trình duyệt sau khi nộp
+
+      // --- KẾT NỐI SUPABASE (Lấy ở Supabase -> Project Settings -> API) ---
+      SUPABASE_URL: "",                 // VD: "https://xxxxxxxxxxxx.supabase.co"
+      SUPABASE_ANON_KEY: "",            // VD: "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+      SUPABASE_TABLE: "iot_exam_submissions"
+    };
+
+    // =========================================================================
+    // 30 CÂU HỎI NGẮN GỌN, CƠ BẢN VỀ THIẾT BỊ IoT (LỚP EE-24A & EE-24B)
+    // Vị trí 30 câu & 4 đáp án A/B/C/D tự động đảo theo số random từ MSSV
+    // =========================================================================
+    const QUESTION_BANK = [
+      {
+        id: "Q01",
+        category: "Khái niệm IoT",
+        prompt: "IoT là viết tắt của cụm từ tiếng Anh nào?",
+        options: [
+          { text: "Internet of Things", isCorrect: true },
+          { text: "Input of Technology", isCorrect: false },
+          { text: "Interface of Tools", isCorrect: false },
+          { text: "Internal of Things", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q02",
+        category: "Vi điều khiển",
+        prompt: "Board ESP32 tích hợp sẵn hai kết nối không dây phổ biến nào?",
+        options: [
+          { text: "Wi-Fi và Bluetooth", isCorrect: true },
+          { text: "4G LTE và NFC", isCorrect: false },
+          { text: "Zigbee và hồng ngoại", isCorrect: false },
+          { text: "LoRa và vệ tinh", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q03",
+        category: "Vi điều khiển",
+        prompt: "Điện áp logic hoạt động của các chân GPIO trên ESP32 là bao nhiêu?",
+        options: [
+          { text: "3.3V", isCorrect: true },
+          { text: "5V", isCorrect: false },
+          { text: "12V", isCorrect: false },
+          { text: "24V", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q04",
+        category: "Vi điều khiển",
+        prompt: "Điện áp logic hoạt động của các chân GPIO trên Arduino Uno là bao nhiêu?",
+        options: [
+          { text: "5V", isCorrect: true },
+          { text: "3.3V", isCorrect: false },
+          { text: "1.8V", isCorrect: false },
+          { text: "12V", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q05",
+        category: "Vi điều khiển",
+        prompt: "Module ESP8266 (như NodeMCU) nổi bật nhờ tích hợp sẵn kết nối nào?",
+        options: [
+          { text: "Wi-Fi", isCorrect: true },
+          { text: "Bluetooth 5.0", isCorrect: false },
+          { text: "LoRa", isCorrect: false },
+          { text: "Ethernet có dây", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q06",
+        category: "Phần cứng IoT",
+        prompt: "Raspberry Pi thuộc nhóm thiết bị nào trong hệ thống IoT?",
+        options: [
+          { text: "Máy tính nhúng (Single-Board Computer)", isCorrect: true },
+          { text: "Cảm biến nhiệt độ", isCorrect: false },
+          { text: "Cơ cấu chấp hành", isCorrect: false },
+          { text: "Bộ nguồn ổn áp", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q07",
+        category: "Cảm biến",
+        prompt: "Cảm biến DHT11 hoặc DHT22 dùng để đo hai đại lượng nào?",
+        options: [
+          { text: "Nhiệt độ và độ ẩm không khí", isCorrect: true },
+          { text: "Ánh sáng và khoảng cách", isCorrect: false },
+          { text: "Áp suất và tốc độ gió", isCorrect: false },
+          { text: "Khí gas và dòng điện", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q08",
+        category: "Cảm biến",
+        prompt: "Cảm biến siêu âm HC-SR04 dùng để đo đại lượng nào?",
+        options: [
+          { text: "Khoảng cách đến vật cản", isCorrect: true },
+          { text: "Nhiệt độ phòng", isCorrect: false },
+          { text: "Độ ẩm đất", isCorrect: false },
+          { text: "Nồng độ khí CO2", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q09",
+        category: "Cảm biến",
+        prompt: "Cảm biến PIR (như HC-SR501) dùng để phát hiện yếu tố nào?",
+        options: [
+          { text: "Chuyển động của người qua tia hồng ngoại", isCorrect: true },
+          { text: "Mực nước trong bồn", isCorrect: false },
+          { text: "Áp suất khí quyển", isCorrect: false },
+          { text: "Cường độ từ trường", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q10",
+        category: "Cảm biến",
+        prompt: "Cảm biến LDR (quang trở) thay đổi điện trở theo đại lượng nào?",
+        options: [
+          { text: "Cường độ ánh sáng", isCorrect: true },
+          { text: "Nhiệt độ môi trường", isCorrect: false },
+          { text: "Độ rung cơ học", isCorrect: false },
+          { text: "Tốc độ quay động cơ", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q11",
+        category: "Cảm biến",
+        prompt: "Cảm biến dòng MQ-2 thường dùng để phát hiện chất gì?",
+        options: [
+          { text: "Khí gas dễ cháy và khói", isCorrect: true },
+          { text: "Độ pH của nước", isCorrect: false },
+          { text: "Ánh sáng tia UV", isCorrect: false },
+          { text: "Âm thanh tiếng ồn", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q12",
+        category: "Cảm biến",
+        prompt: "Cảm biến DS18B20 là loại cảm biến dùng để đo gì?",
+        options: [
+          { text: "Nhiệt độ", isCorrect: true },
+          { text: "Độ ẩm đất", isCorrect: false },
+          { text: "Khoảng cách", isCorrect: false },
+          { text: "Gia tốc góc", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q13",
+        category: "Cảm biến",
+        prompt: "Cảm biến BMP280 hoặc BME280 nổi bật với khả năng đo thêm đại lượng nào ngoài nhiệt độ?",
+        options: [
+          { text: "Áp suất khí quyển", isCorrect: true },
+          { text: "Nồng độ cồn", isCorrect: false },
+          { text: "Dòng điện xoay chiều", isCorrect: false },
+          { text: "Tốc độ dòng chảy", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q14",
+        category: "Cơ cấu chấp hành",
+        prompt: "Trong mạch IoT, module Relay (rơ-le) có công dụng chính là gì?",
+        options: [
+          { text: "Đóng/ngắt tải công suất lớn (như đèn 220V, máy bơm) bằng tín hiệu nhỏ", isCorrect: true },
+          { text: "Đo nhiệt độ nước trong bình", isCorrect: false },
+          { text: "Phát sóng Wi-Fi cho vi điều khiển", isCorrect: false },
+          { text: "Lưu trữ dữ liệu lên đám mây", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q15",
+        category: "Cơ cấu chấp hành",
+        prompt: "Động cơ Servo (như SG90) thường dùng để điều khiển đại lượng nào?",
+        options: [
+          { text: "Góc quay chính xác", isCorrect: true },
+          { text: "Nhiệt độ sưởi", isCorrect: false },
+          { text: "Độ sáng màn hình", isCorrect: false },
+          { text: "Tần số sóng radio", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q16",
+        category: "Cơ cấu chấp hành",
+        prompt: "Còi Buzzer trong thiết bị IoT thuộc nhóm linh kiện nào?",
+        options: [
+          { text: "Thiết bị đầu ra (cảnh báo âm thanh)", isCorrect: true },
+          { text: "Cảm biến đầu vào", isCorrect: false },
+          { text: "Bộ nhớ lưu trữ", isCorrect: false },
+          { text: "Module truyền thông", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q17",
+        category: "Hiển thị",
+        prompt: "Màn hình OLED 0.96 inch hoặc LCD 16x2 dùng trong mạch IoT để làm gì?",
+        options: [
+          { text: "Hiển thị thông số và trạng thái tại chỗ", isCorrect: true },
+          { text: "Đo điện áp nguồn pin", isCorrect: false },
+          { text: "Thu tín hiệu GPS", isCorrect: false },
+          { text: "Khuếch đại tín hiệu cảm biến", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q18",
+        category: "Chân tín hiệu",
+        prompt: "Chân GND trên các board mạch IoT có ý nghĩa là gì?",
+        options: [
+          { text: "Chân nối đất / cực âm chung (0V)", isCorrect: true },
+          { text: "Chân cấp nguồn dương 5V", isCorrect: false },
+          { text: "Chân truyền dữ liệu Wi-Fi", isCorrect: false },
+          { text: "Chân khởi động lại mạch", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q19",
+        category: "Chân tín hiệu",
+        prompt: "GPIO trên vi điều khiển là viết tắt của từ gì?",
+        options: [
+          { text: "General Purpose Input/Output", isCorrect: true },
+          { text: "Global Power In/Out", isCorrect: false },
+          { text: "Ground Pin Input Only", isCorrect: false },
+          { text: "Gateway Port Internet Output", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q20",
+        category: "Tín hiệu",
+        prompt: "Bộ chuyển đổi ADC trên vi điều khiển IoT làm nhiệm vụ gì?",
+        options: [
+          { text: "Chuyển tín hiệu tương tự (Analog) sang tín hiệu số (Digital)", isCorrect: true },
+          { text: "Chuyển tín hiệu số sang tín hiệu tương tự", isCorrect: false },
+          { text: "Tăng điện áp từ 3.3V lên 12V", isCorrect: false },
+          { text: "Mã hóa mật khẩu Wi-Fi", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q21",
+        category: "Tín hiệu",
+        prompt: "Tín hiệu PWM thường dùng để làm gì với đèn LED hoặc động cơ DC?",
+        options: [
+          { text: "Điều chỉnh độ sáng LED hoặc tốc độ động cơ", isCorrect: true },
+          { text: "Đo độ ẩm không khí", isCorrect: false },
+          { text: "Kết nối mạng di động 4G", isCorrect: false },
+          { text: "Lưu chương trình vào bộ nhớ Flash", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q22",
+        category: "Giao tiếp ngoại vi",
+        prompt: "Chuẩn giao tiếp I2C sử dụng hai dây tín hiệu chính có tên là gì?",
+        options: [
+          { text: "SDA và SCL", isCorrect: true },
+          { text: "TX và RX", isCorrect: false },
+          { text: "VCC và GND", isCorrect: false },
+          { text: "MOSI và MISO", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q23",
+        category: "Giao tiếp ngoại vi",
+        prompt: "Chuẩn giao tiếp nối tiếp UART sử dụng hai chân truyền và nhận dữ liệu nào?",
+        options: [
+          { text: "TX và RX", isCorrect: true },
+          { text: "SDA và SCL", isCorrect: false },
+          { text: "SCK và CS", isCorrect: false },
+          { text: "PWM và ADC", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q24",
+        category: "Giao tiếp ngoại vi",
+        prompt: "Khi nối giao tiếp UART giữa hai thiết bị IoT, chân TX của thiết bị này nối với chân nào của thiết bị kia?",
+        options: [
+          { text: "Chân RX", isCorrect: true },
+          { text: "Chân TX", isCorrect: false },
+          { text: "Chân 3.3V", isCorrect: false },
+          { text: "Chân RST", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q25",
+        category: "Mạng & Giao thức",
+        prompt: "Giao thức MQTT trong IoT hoạt động theo mô hình nào?",
+        options: [
+          { text: "Publish / Subscribe qua Broker", isCorrect: true },
+          { text: "Truyền thẳng không cần mạng", isCorrect: false },
+          { text: "Chỉ gửi tệp qua cổng USB", isCorrect: false },
+          { text: "Quét mã vạch quang học", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q26",
+        category: "Mạng & Giao thức",
+        prompt: "Ưu điểm chính của công nghệ truyền thông LoRa trong IoT là gì?",
+        options: [
+          { text: "Truyền khoảng cách xa và tiêu thụ ít điện năng", isCorrect: true },
+          { text: "Truyền video 4K tốc độ rất cao", isCorrect: false },
+          { text: "Sạc pin không dây cho cảm biến", isCorrect: false },
+          { text: "Thay thế hoàn toàn nguồn điện 220V", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q27",
+        category: "Mạng & Giao thức",
+        prompt: "BLE (Bluetooth Low Energy) thường được dùng cho thiết bị IoT nào?",
+        options: [
+          { text: "Thiết bị đeo tay, cảm biến tầm gần tiết kiệm pin", isCorrect: true },
+          { text: "Trạm phát sóng xa hàng chục kilômét", isCorrect: false },
+          { text: "Máy chủ lưu trữ dữ liệu đám mây", isCorrect: false },
+          { text: "Tủ điện công nghiệp 3 pha", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q28",
+        category: "Mạng & Giao thức",
+        prompt: "Thiết bị RFID (như module RC522) thường dùng trong ứng dụng IoT nào?",
+        options: [
+          { text: "Đọc thẻ từ chấm công, mở cửa thông minh", isCorrect: true },
+          { text: "Đo nhiệt độ lò sấy", isCorrect: false },
+          { text: "Điều khiển tốc độ quạt 3 pha", isCorrect: false },
+          { text: "Đo lượng mưa ngoài trời", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q29",
+        category: "Phần cứng cơ bản",
+        prompt: "Khi mắc một đèn LED đơn vào chân GPIO của vi điều khiển, ta cần mắc nối tiếp thêm linh kiện nào để bảo vệ LED?",
+        options: [
+          { text: "Điện trở hạn dòng", isCorrect: true },
+          { text: "Cảm biến siêu âm", isCorrect: false },
+          { text: "Anten Wi-Fi", isCorrect: false },
+          { text: "Pin cúc áo", isCorrect: false }
+        ]
+      },
+      {
+        id: "Q30",
+        category: "Phần cứng cơ bản",
+        prompt: "Breadboard (bo test) trong thực hành IoT dùng để làm gì?",
+        options: [
+          { text: "Lắp ráp thử nghiệm mạch nhanh mà không cần hàn thiếc", isCorrect: true },
+          { text: "Nạp hệ điều hành Windows cho ESP32", isCorrect: false },
+          { text: "Biến đổi điện xoay chiều 220V sang 5V", isCorrect: false },
+          { text: "Phát sóng Bluetooth cho cảm biến", isCorrect: false }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // PRNG CÓ SEED TỪ MÃ SỐ SINH VIÊN (ĐẢO VỊ TRÍ 30 CÂU + 4 ĐÁP ÁN THEO MSSV)
+    // =========================================================================
+    function hashString(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function createSeededRandom(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function shuffleWithRng(arr, rng) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // =========================================================================
+    // TRẠNG THÁI ỨNG DỤNG
+    // =========================================================================
+    const state = {
+      view: "login", // "login" | "exam" | "result"
+      student: { name: "", mssv: "", className: "EE-24A", passcode: "" },
+      examCode: "",
+      questions: [],
+      currentIndex: 0,
+      selectedOptionIndex: null,
+      answers: [],
+      questionTimeLeft: EXAM_CONFIG.SECONDS_PER_QUESTION,
+      totalElapsedSec: 0,
+      questionTimerId: null,
+      totalTimerId: null,
+      violations: 0,
+      violationLogs: [],
+      lastViolationTs: 0,
+      submitReason: "Hoàn thành bài thi",
+      lastPayload: null
+    };
+
+    // =========================================================================
+    // DOM REFERENCES
+    // =========================================================================
+    const el = {
+      watermarkLayer: document.getElementById("watermarkLayer"),
+      headerExamTitle: document.getElementById("headerExamTitle"),
+      headerExamStats: document.getElementById("headerExamStats"),
+      headerViolationCount: document.getElementById("headerViolationCount"),
+      headerMaxViolations: document.getElementById("headerMaxViolations"),
+      totalTimerText: document.getElementById("totalTimerText"),
+
+      loginView: document.getElementById("loginView"),
+      loginExamTitle: document.getElementById("loginExamTitle"),
+      startExamForm: document.getElementById("startExamForm"),
+      inputName: document.getElementById("inputName"),
+      inputMssv: document.getElementById("inputMssv"),
+      inputClass: document.getElementById("inputClass"),
+      inputPasscode: document.getElementById("inputPasscode"),
+      loginError: document.getElementById("loginError"),
+      ruleTotalQuestions: document.getElementById("ruleTotalQuestions"),
+      rulePerQuestion: document.getElementById("rulePerQuestion"),
+      ruleMaxViolations: document.getElementById("ruleMaxViolations"),
+
+      examView: document.getElementById("examView"),
+      currentQuestionNum: document.getElementById("currentQuestionNum"),
+      totalQuestionNum: document.getElementById("totalQuestionNum"),
+      questionCategoryTag: document.getElementById("questionCategoryTag"),
+      examCodeDisplay: document.getElementById("examCodeDisplay"),
+      questionTimerBox: document.getElementById("questionTimerBox"),
+      questionTimerText: document.getElementById("questionTimerText"),
+      questionTimerBar: document.getElementById("questionTimerBar"),
+      progressDots: document.getElementById("progressDots"),
+      questionPrompt: document.getElementById("questionPrompt"),
+      optionsContainer: document.getElementById("optionsContainer"),
+      examStudentInfo: document.getElementById("examStudentInfo"),
+      nextQuestionBtn: document.getElementById("nextQuestionBtn"),
+      nextBtnLabel: document.getElementById("nextBtnLabel"),
+
+      resultView: document.getElementById("resultView"),
+      resultStatusLabel: document.getElementById("resultStatusLabel"),
+      resultStudentLine: document.getElementById("resultStudentLine"),
+      resultScoreTen: document.getElementById("resultScoreTen"),
+      resultCorrectRatio: document.getElementById("resultCorrectRatio"),
+      resultExamCode: document.getElementById("resultExamCode"),
+      resultDuration: document.getElementById("resultDuration"),
+      resultViolations: document.getElementById("resultViolations"),
+      syncStatusBox: document.getElementById("syncStatusBox"),
+      syncStatusTitle: document.getElementById("syncStatusTitle"),
+      syncStatusDesc: document.getElementById("syncStatusDesc"),
+      retrySyncBtn: document.getElementById("retrySyncBtn"),
+      downloadReceiptBtn: document.getElementById("downloadReceiptBtn"),
+      toggleReviewBtn: document.getElementById("toggleReviewBtn"),
+      reviewContainer: document.getElementById("reviewContainer"),
+
+      warningModal: document.getElementById("warningModal"),
+      warningModalMessage: document.getElementById("warningModalMessage"),
+      closeWarningBtn: document.getElementById("closeWarningBtn"),
+
+      confirmNextModal: document.getElementById("confirmNextModal"),
+      cancelSkipBtn: document.getElementById("cancelSkipBtn"),
+      confirmSkipBtn: document.getElementById("confirmSkipBtn"),
+
+      toast: document.getElementById("toast")
+    };
+
+    // =========================================================================
+    // TIỆN ÍCH GIAO DIỆN & KHÓA NỘP TRÙNG TRÊN THIẾT BỊ
+    // =========================================================================
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.remove("hidden");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        el.toast.classList.add("hidden");
+      }, 2800);
+    }
+
+    function formatMMSS(totalSec) {
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function hasSupabaseConfig() {
+      const u = (EXAM_CONFIG.SUPABASE_URL || "").trim();
+      const k = (EXAM_CONFIG.SUPABASE_ANON_KEY || "").trim();
+      return u.startsWith("https://") && k.length > 10;
+    }
+
+    function getSubmissionLockKey(mssv, passcode) {
+      return `iot_exam_done_${passcode.toUpperCase()}_${mssv.toUpperCase()}`;
+    }
+
+    function getLocalSavedReceipt(mssv, passcode) {
+      if (!EXAM_CONFIG.LOCK_DEVICE_AFTER_SUBMIT) return null;
+      try {
+        const raw = localStorage.getItem(getSubmissionLockKey(mssv, passcode));
+        return raw ? JSON.parse(raw) : null;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function saveLocalReceipt(payload) {
+      if (!EXAM_CONFIG.LOCK_DEVICE_AFTER_SUBMIT) return;
+      try {
+        localStorage.setItem(
+          getSubmissionLockKey(payload.mssv, payload.passcode),
+          JSON.stringify(payload)
+        );
+      } catch (err) {
+        // Bỏ qua nếu trình duyệt chặn localStorage
+      }
+    }
+
+    function syncConfigToUI() {
+      const totalQ = QUESTION_BANK.length;
+      el.headerExamTitle.textContent = EXAM_CONFIG.EXAM_TITLE;
+      el.loginExamTitle.textContent = EXAM_CONFIG.EXAM_TITLE;
+      el.ruleTotalQuestions.textContent = `${totalQ} câu hỏi`;
+      el.rulePerQuestion.textContent = `${EXAM_CONFIG.SECONDS_PER_QUESTION} giây/câu`;
+      el.ruleMaxViolations.textContent = `${EXAM_CONFIG.MAX_VIOLATIONS} lần`;
+      el.headerMaxViolations.textContent = String(EXAM_CONFIG.MAX_VIOLATIONS);
+    }
+
+    function switchView(viewName) {
+      state.view = viewName;
+      el.loginView.classList.toggle("hidden", viewName !== "login");
+      el.examView.classList.toggle("hidden", viewName !== "exam");
+      el.resultView.classList.toggle("hidden", viewName !== "result");
+
+      const isExam = viewName === "exam";
+      el.headerExamStats.classList.toggle("hidden", !isExam);
+      el.headerExamStats.classList.toggle("flex", isExam);
+      el.watermarkLayer.classList.toggle("hidden", !isExam);
+    }
+
+    function renderWatermark(mssv, name, className) {
+      const label = `${mssv} • ${className} • ${name.toUpperCase()}`;
+      let html = "";
+      for (let i = 0; i < 18; i++) {
+        html += `<div class="watermark-item">${escapeHtml(label)}</div>`;
+      }
+      el.watermarkLayer.innerHTML = html;
+    }
+
+    // =========================================================================
+    // KHỞI TẠO & CHẠY BÀI THI
+    // =========================================================================
+    function startExam(name, mssv, className, passcode) {
+      clearTimers();
+
+      state.student = { name, mssv, className, passcode };
+      state.violations = 0;
+      state.violationLogs = [];
+      state.lastViolationTs = 0;
+      state.answers = [];
+      state.currentIndex = 0;
+      state.selectedOptionIndex = null;
+      state.totalElapsedSec = 0;
+      state.submitReason = "Hoàn thành bài thi";
+
+      // Seed ngẫu nhiên hoàn toàn từ MSSV + Mã ca thi để đảo 30 câu & 4 đáp án A/B/C/D
+      const seedStr = `${mssv.toUpperCase()}|${passcode.toUpperCase()}`;
+      const seedNum = hashString(seedStr);
+      const rng = createSeededRandom(seedNum);
+      state.examCode = `EE24-${String(seedNum % 10000).padStart(4, "0")}`;
+
+      state.questions = shuffleWithRng(QUESTION_BANK, rng).map((q) => ({
+        ...q,
+        options: shuffleWithRng(q.options, rng)
+      }));
+
+      el.totalQuestionNum.textContent = String(state.questions.length);
+      el.examCodeDisplay.textContent = `Mã đề: ${state.examCode}`;
+      el.examStudentInfo.textContent = `${name} (${mssv} - ${className})`;
+      el.headerViolationCount.textContent = "0";
+      el.totalTimerText.textContent = "00:00";
+
+      renderWatermark(mssv, name, className);
+      switchView("exam");
+      renderCurrentQuestion();
+      startTotalTimer();
+    }
+
+    function clearTimers() {
+      if (state.questionTimerId) {
+        clearInterval(state.questionTimerId);
+        state.questionTimerId = null;
+      }
+      if (state.totalTimerId) {
+        clearInterval(state.totalTimerId);
+        state.totalTimerId = null;
+      }
+    }
+
+    function startTotalTimer() {
+      if (state.totalTimerId) clearInterval(state.totalTimerId);
+      state.totalTimerId = setInterval(() => {
+        state.totalElapsedSec += 1;
+        el.totalTimerText.textContent = formatMMSS(state.totalElapsedSec);
+      }, 1000);
+    }
+
+    function startQuestionTimer() {
+      if (state.questionTimerId) clearInterval(state.questionTimerId);
+      const limit = Number(EXAM_CONFIG.SECONDS_PER_QUESTION) || 30;
+      state.questionTimeLeft = limit;
+      updateQuestionTimerUI(limit);
+
+      state.questionTimerId = setInterval(() => {
+        state.questionTimeLeft -= 1;
+        updateQuestionTimerUI(limit);
+        if (state.questionTimeLeft <= 0) {
+          clearInterval(state.questionTimerId);
+          state.questionTimerId = null;
+          el.confirmNextModal.classList.add("hidden");
+          el.confirmNextModal.classList.remove("flex");
+          commitCurrentAnswerAndAdvance(true);
+        }
+      }, 1000);
+    }
+
+    function updateQuestionTimerUI(limit) {
+      const left = Math.max(0, state.questionTimeLeft);
+      const pct = Math.max(0, Math.min(100, (left / limit) * 100));
+      el.questionTimerText.textContent = String(left);
+      el.questionTimerBar.style.width = `${pct}%`;
+
+      if (left <= 7) {
+        el.questionTimerBox.className = "flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-300 text-rose-700 font-mono font-bold text-sm timer-urgent";
+        el.questionTimerBar.className = "h-full bg-rose-500 transition-all duration-1000 ease-linear";
+      } else if (left <= 12) {
+        el.questionTimerBox.className = "flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-700 font-mono font-bold text-sm";
+        el.questionTimerBar.className = "h-full bg-amber-500 transition-all duration-1000 ease-linear";
+      } else {
+        el.questionTimerBox.className = "flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-mono font-bold text-sm";
+        el.questionTimerBar.className = "h-full bg-emerald-500 transition-all duration-1000 ease-linear";
+      }
+    }
+
+    function renderProgressDots() {
+      let html = "";
+      for (let i = 0; i < state.questions.length; i++) {
+        let cls = "bg-slate-200";
+        if (i < state.currentIndex) cls = "bg-indigo-500";
+        else if (i === state.currentIndex) cls = "bg-indigo-600 ring-2 ring-indigo-200";
+        html += `<div class="h-1.5 flex-1 min-w-1.5 rounded-full ${cls}"></div>`;
+      }
+      el.progressDots.innerHTML = html;
+    }
+
+    function renderCurrentQuestion() {
+      const q = state.questions[state.currentIndex];
+      state.selectedOptionIndex = null;
+
+      el.currentQuestionNum.textContent = String(state.currentIndex + 1);
+      el.questionCategoryTag.textContent = q.category;
+      el.questionPrompt.textContent = q.prompt;
+
+      const letters = ["A", "B", "C", "D"];
+      el.optionsContainer.innerHTML = q.options.map((opt, idx) => `
+        <button type="button" data-opt-index="${idx}"
+          class="option-card w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 bg-white flex items-start gap-3.5 cursor-pointer">
+          <span class="opt-letter w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+            ${letters[idx]}
+          </span>
+          <span class="text-sm sm:text-base text-slate-800 leading-snug">${escapeHtml(opt.text)}</span>
+        </button>
+      `).join("");
+
+      const isLast = state.currentIndex === state.questions.length - 1;
+      el.nextBtnLabel.textContent = isLast ? "Nộp bài thi" : "Câu tiếp theo";
+      renderProgressDots();
+      startQuestionTimer();
+    }
+
+    function selectOption(idx) {
+      state.selectedOptionIndex = idx;
+      const buttons = el.optionsContainer.querySelectorAll("button[data-opt-index]");
+      buttons.forEach((btn) => {
+        const bIdx = Number(btn.getAttribute("data-opt-index"));
+        const letterEl = btn.querySelector(".opt-letter");
+        if (bIdx === idx) {
+          btn.className = "option-card w-full text-left p-4 rounded-xl border-2 border-indigo-600 bg-indigo-50 flex items-start gap-3.5 cursor-pointer shadow-xs";
+          letterEl.className = "opt-letter w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5";
+        } else {
+          btn.className = "option-card w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 bg-white flex items-start gap-3.5 cursor-pointer";
+          letterEl.className = "opt-letter w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5";
+        }
+      });
+    }
+
+    function commitCurrentAnswerAndAdvance(isTimeout) {
+      const q = state.questions[state.currentIndex];
+      const limit = Number(EXAM_CONFIG.SECONDS_PER_QUESTION) || 30;
+      const timeSpentSec = Math.max(0, limit - Math.max(0, state.questionTimeLeft));
+      const chosenOpt = state.selectedOptionIndex !== null ? q.options[state.selectedOptionIndex] : null;
+      const correctOpt = q.options.find((o) => o.isCorrect);
+
+      state.answers.push({
+        questionId: q.id,
+        category: q.category,
+        promptPlain: q.prompt,
+        selectedText: chosenOpt ? chosenOpt.text : "(Hết giờ / Bỏ trống)",
+        correctText: correctOpt ? correctOpt.text : "",
+        isCorrect: Boolean(chosenOpt && chosenOpt.isCorrect),
+        timeSpentSec,
+        timedOut: Boolean(isTimeout)
+      });
+
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex += 1;
+        renderCurrentQuestion();
+      } else {
+        finishExam("Hoàn thành bài thi");
+      }
+    }
+
+    // =========================================================================
+    // KẾT THÚC BÀI THI & ĐỒNG BỘ SUPABASE
+    // =========================================================================
+    function renderResultFromPayload(payload, isRestored) {
+      el.resultStatusLabel.textContent = isRestored
+        ? "Biên bản đã nộp trước đó"
+        : (payload.submit_reason || "Hoàn thành bài thi");
+      el.resultStudentLine.textContent = `${payload.full_name} • MSSV: ${payload.mssv} • Lớp: ${payload.class_name}`;
+      el.resultScoreTen.textContent = Number(payload.score_ten).toFixed(2);
+      el.resultCorrectRatio.textContent = `${payload.correct_count} / ${payload.total_questions}`;
+      el.resultExamCode.textContent = payload.exam_code;
+      el.resultDuration.textContent = formatMMSS(payload.duration_sec);
+      el.resultViolations.textContent = `${payload.violations} lần`;
+
+      el.resultViolations.className = payload.violations > 0
+        ? "text-lg font-bold text-rose-600 font-mono mt-0.5"
+        : "text-lg font-bold text-emerald-600 font-mono mt-0.5";
+
+      const showReview = EXAM_CONFIG.SHOW_REVIEW_AFTER_SUBMIT && !isRestored && state.answers.length > 0;
+      el.toggleReviewBtn.classList.toggle("hidden", !showReview);
+      el.reviewContainer.classList.add("hidden");
+      if (showReview) renderReviewList();
+
+      state.lastPayload = payload;
+      switchView("result");
+    }
+
+    function finishExam(reason) {
+      clearTimers();
+      state.submitReason = reason;
+
+      for (let i = state.answers.length; i < state.questions.length; i++) {
+        const q = state.questions[i];
+        const correctOpt = q.options.find((o) => o.isCorrect);
+        state.answers.push({
+          questionId: q.id,
+          category: q.category,
+          promptPlain: q.prompt,
+          selectedText: "(Chưa trả lời — Thu bài sớm)",
+          correctText: correctOpt ? correctOpt.text : "",
+          isCorrect: false,
+          timeSpentSec: 0,
+          timedOut: false
+        });
+      }
+
+      const totalQ = state.questions.length;
+      const correctCount = state.answers.filter((a) => a.isCorrect).length;
+      const scoreTen = totalQ > 0 ? Number(((correctCount / totalQ) * 10).toFixed(2)) : 0;
+
+      const payload = {
+        mssv: state.student.mssv,
+        full_name: state.student.name,
+        class_name: state.student.className,
+        passcode: state.student.passcode,
+        exam_code: state.examCode,
+        score_ten: scoreTen,
+        correct_count: correctCount,
+        total_questions: totalQ,
+        duration_sec: state.totalElapsedSec,
+        violations: state.violations,
+        submit_reason: reason,
+        answers_summary: state.answers.map((a) => ({
+          id: a.questionId,
+          ok: a.isCorrect,
+          sec: a.timeSpentSec
+        }))
+      };
+
+      saveLocalReceipt(payload);
+      renderResultFromPayload(payload, false);
+      submitToSupabase(payload);
+    }
+
+    async function submitToSupabase(payload) {
+      el.retrySyncBtn.classList.add("hidden");
+
+      if (!hasSupabaseConfig()) {
+        el.syncStatusBox.className = "p-4 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 flex items-start gap-3 text-sm";
+        el.syncStatusTitle.textContent = "Đã chấm điểm cục bộ (chưa gắn kết nối máy chủ)";
+        el.syncStatusDesc.textContent = "Hệ thống chưa cấu hình Supabase URL/Key. Hãy bấm 'Tải biên bản (.json)' hoặc chụp màn hình điểm để gửi giảng viên khi được yêu cầu.";
+        return;
+      }
+
+      const baseUrl = EXAM_CONFIG.SUPABASE_URL.trim().replace(/\/+$/, "");
+      const table = (EXAM_CONFIG.SUPABASE_TABLE || "iot_exam_submissions").trim();
+      const apiKey = EXAM_CONFIG.SUPABASE_ANON_KEY.trim();
+      const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(table)}`;
+
+      el.syncStatusBox.className = "p-4 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-900 flex items-start gap-3 text-sm";
+      el.syncStatusTitle.textContent = "Đang lưu điểm lên hệ thống Supabase...";
+      el.syncStatusDesc.textContent = "Vui lòng giữ nguyên trang trong giây lát.";
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": apiKey,
+            "Authorization": `Bearer ${apiKey}`,
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          el.syncStatusBox.className = "p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 flex items-start gap-3 text-sm";
+          el.syncStatusTitle.textContent = "Đã lưu điểm thành công lên hệ thống!";
+          el.syncStatusDesc.textContent = `MSSV ${payload.mssv} (${payload.class_name}) — Mã đề ${payload.exam_code} — Điểm ${payload.score_ten.toFixed(2)} đã được ghi nhận.`;
+        } else if (res.status === 409) {
+          el.syncStatusBox.className = "p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 flex items-start gap-3 text-sm";
+          el.syncStatusTitle.textContent = "MSSV này đã nộp bài trong ca thi này trước đó!";
+          el.syncStatusDesc.textContent = "Hệ thống chỉ ghi nhận kết quả của lần nộp đầu tiên.";
+        } else {
+          const errText = await res.text().catch(() => "");
+          el.syncStatusBox.className = "p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-900 flex items-start gap-3 text-sm";
+          el.syncStatusTitle.textContent = `Lỗi lưu hệ thống (HTTP ${res.status})`;
+          el.syncStatusDesc.textContent = errText ? `Chi tiết: ${errText.slice(0, 160)}` : "Hãy bấm 'Gửi lại' hoặc tải file biên bản (.json) báo giảng viên.";
+          el.retrySyncBtn.classList.remove("hidden");
+        }
+      } catch (err) {
+        el.syncStatusBox.className = "p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-900 flex items-start gap-3 text-sm";
+        el.syncStatusTitle.textContent = "Mất kết nối mạng khi gửi điểm";
+        el.syncStatusDesc.textContent = "Hãy kiểm tra mạng rồi bấm 'Gửi lại', hoặc tải file biên bản (.json) báo giảng viên.";
+        el.retrySyncBtn.classList.remove("hidden");
+      }
+    }
+
+    function renderReviewList() {
+      el.reviewContainer.innerHTML = state.answers.map((a, idx) => `
+        <div class="p-4 rounded-xl border ${a.isCorrect ? "border-emerald-200 bg-emerald-50/40" : "border-rose-200 bg-rose-50/40"} space-y-1.5 text-xs sm:text-sm">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-800">Câu ${idx + 1} (${escapeHtml(a.category)})</span>
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold ${a.isCorrect ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800"}">
+              ${a.isCorrect ? "Đúng" : "Sai"} • ${a.timeSpentSec}s
+            </span>
+          </div>
+          <p class="text-slate-700">${escapeHtml(a.promptPlain)}</p>
+          <p class="text-slate-600"><strong>Bạn chọn:</strong> ${escapeHtml(a.selectedText)}</p>
+          ${!a.isCorrect ? `<p class="text-emerald-700"><strong>Đáp án đúng:</strong> ${escapeHtml(a.correctText)}</p>` : ""}
+        </div>
+      `).join("");
+    }
+
+    // =========================================================================
+    // GIÁM SÁT RỜI TAB, CHỐNG COPY & CHỐNG ĐÓNG NHẦM TRANG
+    // =========================================================================
+    function recordViolation(sourceLabel) {
+      if (state.view !== "exam") return;
+      const now = Date.now();
+      if (now - state.lastViolationTs < 1200) return;
+      state.lastViolationTs = now;
+
+      state.violations += 1;
+      state.violationLogs.push({
+        at: new Date().toLocaleTimeString("vi-VN"),
+        questionIndex: state.currentIndex + 1,
+        type: sourceLabel
+      });
+      el.headerViolationCount.textContent = String(state.violations);
+
+      if (state.violations >= EXAM_CONFIG.MAX_VIOLATIONS) {
+        el.warningModal.classList.add("hidden");
+        el.warningModal.classList.remove("flex");
+        finishExam(`Tự động thu bài do rời màn hình ${state.violations} lần`);
+      } else {
+        const remain = EXAM_CONFIG.MAX_VIOLATIONS - state.violations;
+        el.warningModalMessage.innerHTML = `Bạn vừa rời khỏi cửa sổ làm bài (<strong>lần ${state.violations}/${EXAM_CONFIG.MAX_VIOLATIONS}</strong>). Nếu vi phạm thêm <strong>${remain} lần</strong> nữa, hệ thống sẽ tự động khóa và nộp bài ngay lập tức.`;
+        el.warningModal.classList.remove("hidden");
+        el.warningModal.classList.add("flex");
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && state.view === "exam") {
+        recordViolation("Chuyển tab / Ẩn trình duyệt");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      if (state.view === "exam") {
+        recordViolation("Mất tiêu điểm cửa sổ");
+      }
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (state.view === "exam") {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    document.addEventListener("contextmenu", (e) => {
+      if (state.view === "exam") e.preventDefault();
+    });
+
+    document.addEventListener("copy", (e) => {
+      if (state.view === "exam") {
+        e.preventDefault();
+        showToast("Không được phép sao chép nội dung đề thi!");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (state.view !== "exam") return;
+      const key = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && (key === "c" || key === "u" || key === "p" || key === "s")) {
+        e.preventDefault();
+        showToast("Phím tắt này bị vô hiệu hóa trong giờ thi.");
+      }
+    });
+
+    // =========================================================================
+    // GẮN SỰ KIỆN CHO CÁC NÚT & BIỂU MẪU
+    // =========================================================================
+    el.startExamForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = el.inputName.value.trim();
+      const mssv = el.inputMssv.value.trim().toUpperCase().replace(/\s+/g, "");
+      const className = el.inputClass.value.trim();
+      const passcode = el.inputPasscode.value.trim().toUpperCase();
+
+      if (!name || !mssv || !className || !passcode) {
+        el.loginError.textContent = "Vui lòng điền đầy đủ Họ tên, MSSV, Lớp và Mã ca thi.";
+        el.loginError.classList.remove("hidden");
+        return;
+      }
+
+      if (passcode !== EXAM_CONFIG.PASSCODE.toUpperCase()) {
+        el.loginError.textContent = "Mã ca thi không chính xác. Vui lòng kiểm tra lại mã giảng viên cung cấp.";
+        el.loginError.classList.remove("hidden");
+        return;
+      }
+
+      // Kiểm tra nếu MSSV này đã hoàn thành bài trên thiết bị này
+      const existing = getLocalSavedReceipt(mssv, passcode);
+      if (existing) {
+        el.loginError.classList.add("hidden");
+        renderResultFromPayload(existing, true);
+        el.syncStatusBox.className = "p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 flex items-start gap-3 text-sm";
+        el.syncStatusTitle.textContent = "MSSV này đã hoàn thành bài thi trên thiết bị này.";
+        el.syncStatusDesc.textContent = "Hệ thống hiển thị lại biên bản lần nộp trước đó của bạn.";
+        return;
+      }
+
+      el.loginError.classList.add("hidden");
+      startExam(name, mssv, className, passcode);
+    });
+
+    el.optionsContainer.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-opt-index]");
+      if (!btn) return;
+      selectOption(Number(btn.getAttribute("data-opt-index")));
+    });
+
+    el.nextQuestionBtn.addEventListener("click", () => {
+      if (state.selectedOptionIndex === null) {
+        el.confirmNextModal.classList.remove("hidden");
+        el.confirmNextModal.classList.add("flex");
+      } else {
+        commitCurrentAnswerAndAdvance(false);
+      }
+    });
+
+    el.cancelSkipBtn.addEventListener("click", () => {
+      el.confirmNextModal.classList.add("hidden");
+      el.confirmNextModal.classList.remove("flex");
+    });
+
+    el.confirmSkipBtn.addEventListener("click", () => {
+      el.confirmNextModal.classList.add("hidden");
+      el.confirmNextModal.classList.remove("flex");
+      commitCurrentAnswerAndAdvance(false);
+    });
+
+    el.closeWarningBtn.addEventListener("click", () => {
+      el.warningModal.classList.add("hidden");
+      el.warningModal.classList.remove("flex");
+    });
+
+    el.retrySyncBtn.addEventListener("click", () => {
+      if (state.lastPayload) submitToSupabase(state.lastPayload);
+    });
+
+    el.downloadReceiptBtn.addEventListener("click", () => {
+      if (!state.lastPayload) return;
+      const blob = new Blob([JSON.stringify(state.lastPayload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `BienBan_IoT_${state.lastPayload.class_name}_${state.lastPayload.mssv}_${state.lastPayload.exam_code}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Đã tải file biên bản kết quả (.json)");
+    });
+
+    el.toggleReviewBtn.addEventListener("click", () => {
+      el.reviewContainer.classList.toggle("hidden");
+    });
+
+    // Khởi tạo ứng dụng
+    syncConfigToUI();
+    switchView("login");
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+      window.lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
