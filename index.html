@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bài Thi Thành Phần IoT — Lớp EE-24A &amp; EE-24B</title>
+  <title>Bài Thi Thành Phần IoT — EE-24A/B &amp; EE25AA/AE</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -72,10 +72,10 @@
         </div>
         <div class="min-w-0">
           <h1 id="headerExamTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate">
-            Thi Thành Phần Thiết Bị IoT — EE-24A &amp; EE-24B
+            Thi Thành Phần Thiết Bị IoT
           </h1>
           <p class="text-xs text-slate-500 truncate">
-            30 câu trắc nghiệm • Đảo đề &amp; đáp án riêng theo MSSV
+            EE-24A, EE-24B, EE25AA &amp; EE25AE • Đảo đề theo MSSV
           </p>
         </div>
       </div>
@@ -115,9 +115,9 @@
         <div class="bg-gradient-to-r from-indigo-600 to-slate-900 px-6 py-6 text-white">
           <div class="flex flex-wrap items-center gap-2 mb-2">
             <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-xs font-semibold backdrop-blur-sm">Bài thi lấy điểm thành phần</span>
-            <span class="px-2.5 py-0.5 rounded-full bg-emerald-400/20 text-emerald-100 text-xs font-semibold border border-emerald-300/30">Lớp EE-24A &amp; EE-24B</span>
+            <span id="loginTrackBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-400/25 text-indigo-100 text-xs font-semibold border border-indigo-300/35">Lớp EE-24A &amp; EE-24B</span>
           </div>
-          <h2 id="loginExamTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight">Thi Thành Phần Thiết Bị IoT — EE-24A &amp; EE-24B</h2>
+          <h2 id="loginExamTitle" class="text-xl sm:text-2xl font-extrabold tracking-tight">Thi Thành Phần Thiết Bị IoT</h2>
           <p class="text-indigo-100 text-sm mt-1">
             Điền chính xác thông tin cá nhân và mã ca thi giảng viên cung cấp để bắt đầu làm bài.
           </p>
@@ -139,8 +139,14 @@
               <div>
                 <label for="inputClass" class="block text-sm font-semibold text-slate-700 mb-1">Lớp học phần <span class="text-rose-500">*</span></label>
                 <select id="inputClass" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm bg-white transition">
-                  <option value="EE-24A">EE-24A</option>
-                  <option value="EE-24B">EE-24B</option>
+                  <optgroup label="Nhóm lớp EE-24">
+                    <option value="EE-24A">EE-24A</option>
+                    <option value="EE-24B">EE-24B</option>
+                  </optgroup>
+                  <optgroup label="Nhóm lớp EE25">
+                    <option value="EE25AA">EE25AA</option>
+                    <option value="EE25AE">EE25AE</option>
+                  </optgroup>
                 </select>
               </div>
             </div>
@@ -173,7 +179,7 @@
               </li>
               <li class="flex items-start gap-2">
                 <i data-lucide="timer" class="w-4 h-4 text-indigo-500 shrink-0 mt-0.5"></i>
-                <span>Giới hạn <strong class="text-slate-800" id="rulePerQuestion">30 giây/câu</strong>. Hết giờ tự chuyển câu tiếp theo, <strong class="text-slate-800">không quay lại</strong>.</span>
+                <span>Mỗi câu có <strong class="text-slate-800">giới hạn thời gian riêng</strong>. Hết giờ tự chuyển câu tiếp theo, <strong class="text-slate-800">không quay lại</strong>.</span>
               </li>
               <li class="flex items-start gap-2">
                 <i data-lucide="shuffle" class="w-4 h-4 text-indigo-500 shrink-0 mt-0.5"></i>
@@ -212,7 +218,7 @@
 
           <div id="questionTimerBox" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 font-mono font-bold text-sm">
             <i data-lucide="hourglass" class="w-4 h-4"></i>
-            <span>Còn <span id="questionTimerText">30</span>s</span>
+            <span>Còn <span id="questionTimerText">20</span>s</span>
           </div>
         </div>
 
@@ -335,7 +341,7 @@
               <i data-lucide="trophy" class="w-6 h-6"></i>
             </div>
             <div>
-              <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">Bảng Xếp Hạng Trực Tiếp — EE-24A &amp; EE-24B</h2>
+              <h2 id="rankingHeaderTitle" class="text-lg sm:text-xl font-extrabold tracking-tight">Bảng Xếp Hạng — Lớp EE-24A &amp; EE-24B</h2>
               <p class="text-xs sm:text-sm text-indigo-200">
                 Xếp hạng theo Điểm cao nhất → Ít vi phạm nhất → Thời gian nhanh nhất
               </p>
@@ -355,6 +361,19 @@
         </div>
 
         <div class="p-5 sm:p-6 space-y-5">
+          <!-- Track Switcher (Tách riêng điểm theo nhóm lớp) -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-1 border-b border-slate-100">
+            <div id="rankingTrackTabs" class="inline-flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+              <button type="button" data-track-tab="EE24" class="rank-track-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-xs transition cursor-pointer">
+                EE-24A &amp; EE-24B
+              </button>
+              <button type="button" data-track-tab="EE25" class="rank-track-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                EE25AA &amp; EE25AE
+              </button>
+            </div>
+            <span id="rankingTrackHint" class="text-xs text-slate-500 font-medium">Bảng điểm được tách riêng theo từng nhóm lớp</span>
+          </div>
+
           <!-- Stats Row -->
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
@@ -457,28 +476,53 @@
 
   <script>
     // =========================================================================
-    // CẤU HÌNH CA THI & SUPABASE
+    // CẤU HÌNH CA THI ĐA LỚP & SUPABASE (CHUNG 1 LINK, TÁCH ĐỀ & RANKING)
     // =========================================================================
     const EXAM_CONFIG = {
-      EXAM_TITLE: "Thi Thành Phần Thiết Bị IoT — EE-24A & EE-24B",
-      PASSCODE: "EE24IOT",              // Đổi mã ca thi trước khi phát cho lớp
-      SECONDS_PER_QUESTION: 30,         // 30 câu × 30 giây = tối đa 15 phút
+      EXAM_TITLE: "Thi Thành Phần Thiết Bị IoT",
       MAX_VIOLATIONS: 3,                // Số lần rời tab tối đa trước khi tự động thu bài
-      SHOW_REVIEW_AFTER_SUBMIT: false,  // Giữ false khi thi thật để tránh lộ đáp án
-      LOCK_DEVICE_AFTER_SUBMIT: true,   // Khóa không cho làm lại trên cùng trình duyệt sau khi nộp
+      SHOW_REVIEW_AFTER_SUBMIT: false,  // Giữ false khi thi thật
+      LOCK_DEVICE_AFTER_SUBMIT: true,   // Khóa không cho làm lại trên cùng trình duyệt
 
-      // --- KẾT NỐI SUPABASE ---
+      // --- KẾT NỐI SUPABASE (DÙNG CHUNG 2 BẢNG HIỆN TẠI, TÁCH BẰNG PASSCODE) ---
       SUPABASE_URL: "https://rdmzhgvottqtntqftkwa.supabase.co",
       SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkbXpoZ3ZvdHRxdG50cWZ0a3dhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NjEwODcsImV4cCI6MjExMjUzNzA4N30.zVWwjplM6NfIbd9L7VKnbIZd0HhfsWzFntx4TV43sdI",
       SUPABASE_TABLE: "iot_exam_submissions",
-      SUPABASE_LOG_TABLE: "iot_violation_logs"
+      SUPABASE_LOG_TABLE: "iot_violation_logs",
+
+      // --- CẤU HÌNH RIÊNG TỪNG HỆ / NHÓM LỚP ---
+      TRACKS: {
+        EE24: {
+          id: "EE24",
+          name: "Lớp EE-24A & EE-24B",
+          badgeText: "Lớp EE-24A & EE-24B",
+          classes: ["EE-24A", "EE-24B"],
+          passcode: "EE24IOT",
+          examPrefix: "EE24",
+          secondsPerQuestion: 20
+        },
+        EE25: {
+          id: "EE25",
+          name: "Lớp EE25AA & EE25AE",
+          badgeText: "Lớp EE25AA & EE25AE",
+          classes: ["EE25AA", "EE25AE"],
+          passcode: "EE25IOT",
+          examPrefix: "EE25",
+          secondsPerQuestion: 20
+        }
+      }
     };
 
+    function getTrackByClass(className) {
+      const cls = String(className || "").toUpperCase();
+      if (EXAM_CONFIG.TRACKS.EE25.classes.includes(cls)) return EXAM_CONFIG.TRACKS.EE25;
+      return EXAM_CONFIG.TRACKS.EE24;
+    }
+
     // =========================================================================
-    // 30 CÂU HỎI NGẮN GỌN, CƠ BẢN VỀ THIẾT BỊ IoT (LỚP EE-24A & EE-24B)
-    // Vị trí 30 câu & 4 đáp án A/B/C/D tự động đảo theo số random từ MSSV
+    // BỘ ĐỀ 1: 30 CÂU HỎI (EE-24A & EE-24B)
     // =========================================================================
-    const QUESTION_BANK = [
+    const QUESTION_BANK_EE24 = [
       {
         id: "Q01",
         category: "Khái niệm IoT",
@@ -812,47 +856,345 @@
     ];
 
     // =========================================================================
-    // PRNG CÓ SEED TỪ MÃ SỐ SINH VIÊN (ĐẢO VỊ TRÍ 30 CÂU + 4 ĐÁP ÁN THEO MSSV)
+    // BỘ ĐỀ 2: 30 CÂU HỎI (EE25AA & EE25AE)
     // =========================================================================
-    function hashString(str) {
-      let h = 2166136261 >>> 0;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
+    const QUESTION_BANK_EE25 = [
+      {
+        id: "LT01",
+        category: "Khái niệm cơ bản",
+        prompt: "IoT trong tiếng Việt thường được dịch là gì?",
+        options: [
+          { text: "Internet vạn vật", isCorrect: true },
+          { text: "Mạng điện dân dụng", isCorrect: false },
+          { text: "Phần mềm soạn thảo văn bản", isCorrect: false },
+          { text: "Hệ thống loa phát thanh", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT02",
+        category: "Ứng dụng IoT",
+        prompt: "Ví dụ nào sau đây là ứng dụng của nhà thông minh (Smart Home)?",
+        options: [
+          { text: "Bật tắt đèn và máy lạnh từ xa bằng điện thoại qua mạng", isCorrect: true },
+          { text: "Bật công tắc cơ trên tường bằng tay", isCorrect: false },
+          { text: "Dùng nến để thắp sáng khi cúp điện", isCorrect: false },
+          { text: "Ghi chép tiền điện ra sổ giấy", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT03",
+        category: "Ứng dụng IoT",
+        prompt: "Hệ thống tưới cây tự động dựa trên độ ẩm đất thuộc lĩnh vực ứng dụng IoT nào?",
+        options: [
+          { text: "Nông nghiệp thông minh", isCorrect: true },
+          { text: "Giao thông hàng không", isCorrect: false },
+          { text: "Ngân hàng trực tuyến", isCorrect: false },
+          { text: "In ấn văn phòng", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT04",
+        category: "Thành phần IoT",
+        prompt: "Trong hệ thống IoT, bộ phận dùng để thu thập thông tin môi trường (như nhiệt độ, ánh sáng) gọi là gì?",
+        options: [
+          { text: "Cảm biến (Sensor)", isCorrect: true },
+          { text: "Dây nguồn", isCorrect: false },
+          { text: "Vỏ hộp nhựa", isCorrect: false },
+          { text: "Cầu chì", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT05",
+        category: "Thành phần IoT",
+        prompt: "Thiết bị nào sau đây đóng vai trò là bộ não xử lý trung tâm trong mạch IoT nhỏ?",
+        options: [
+          { text: "Board vi điều khiển (như Arduino, ESP32)", isCorrect: true },
+          { text: "Đèn LED báo nguồn", isCorrect: false },
+          { text: "Dây cắm test", isCorrect: false },
+          { text: "Cầu đấu dây domino", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT06",
+        category: "Vi điều khiển",
+        prompt: "Ưu điểm nổi bật của board ESP32 so với Arduino Uno khi làm IoT là gì?",
+        options: [
+          { text: "Có sẵn Wi-Fi và Bluetooth trên mạch", isCorrect: true },
+          { text: "Không cần cấp nguồn điện vẫn chạy được", isCorrect: false },
+          { text: "Cắm thẳng trực tiếp vào ổ điện 220V", isCorrect: false },
+          { text: "Tự động nối dây mà không cần lập trình", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT07",
+        category: "Vi điều khiển",
+        prompt: "Board mạch ESP8266 (NodeMCU) được dùng phổ biến trong IoT vì tích hợp sẵn kết nối nào?",
+        options: [
+          { text: "Wi-Fi", isCorrect: true },
+          { text: "Cáp quang biển", isCorrect: false },
+          { text: "Đài FM", isCorrect: false },
+          { text: "Sóng siêu âm", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT08",
+        category: "Vi điều khiển",
+        prompt: "Điện áp làm việc của các chân tín hiệu trên board Arduino Uno là bao nhiêu?",
+        options: [
+          { text: "5V", isCorrect: true },
+          { text: "220V", isCorrect: false },
+          { text: "110V", isCorrect: false },
+          { text: "48V", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT09",
+        category: "Vi điều khiển",
+        prompt: "Điện áp làm việc của các chân tín hiệu trên board ESP32 là bao nhiêu?",
+        options: [
+          { text: "3.3V", isCorrect: true },
+          { text: "24V", isCorrect: false },
+          { text: "12V", isCorrect: false },
+          { text: "220V", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT10",
+        category: "Cảm biến",
+        prompt: "Cảm biến DHT11 dùng để đo đại lượng nào sau đây?",
+        options: [
+          { text: "Nhiệt độ và độ ẩm không khí", isCorrect: true },
+          { text: "Trọng lượng của vật nặng", isCorrect: false },
+          { text: "Tốc độ xe máy", isCorrect: false },
+          { text: "Điện áp xoay chiều 220V", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT11",
+        category: "Cảm biến",
+        prompt: "Để đo khoảng cách từ thiết bị đến vật cản phía trước, ta thường dùng cảm biến nào?",
+        options: [
+          { text: "Cảm biến siêu âm HC-SR04", isCorrect: true },
+          { text: "Cảm biến nhiệt độ DHT11", isCorrect: false },
+          { text: "Quang trở LDR", isCorrect: false },
+          { text: "Còi Buzzer", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT12",
+        category: "Cảm biến",
+        prompt: "Đèn hành lang tự bật sáng khi có người đi ngang qua thường dùng cảm biến nào?",
+        options: [
+          { text: "Cảm biến chuyển động hồng ngoại (PIR)", isCorrect: true },
+          { text: "Cảm biến độ ẩm đất", isCorrect: false },
+          { text: "Cảm biến khí gas", isCorrect: false },
+          { text: "Cảm biến áp suất nước", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT13",
+        category: "Cảm biến",
+        prompt: "Đèn đường tự bật khi trời tối và tự tắt khi trời sáng thường dùng cảm biến nào?",
+        options: [
+          { text: "Cảm biến ánh sáng (quang trở LDR)", isCorrect: true },
+          { text: "Cảm biến nhịp tim", isCorrect: false },
+          { text: "Cảm biến vân tay", isCorrect: false },
+          { text: "Cảm biến khói", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT14",
+        category: "Cảm biến",
+        prompt: "Cảm biến MQ-2 thường lắp trong nhà bếp để làm gì?",
+        options: [
+          { text: "Phát hiện rò rỉ khí gas và khói", isCorrect: true },
+          { text: "Đo độ sáng bóng đèn", isCorrect: false },
+          { text: "Đếm số người vào phòng", isCorrect: false },
+          { text: "Đo tốc độ quạt gió", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT15",
+        category: "Cảm biến",
+        prompt: "Cảm biến độ ẩm đất cắm xuống chậu cây có tác dụng gì?",
+        options: [
+          { text: "Kiểm tra đất đang khô hay ẩm để điều khiển bơm tưới", isCorrect: true },
+          { text: "Đo chiều cao của cây", isCorrect: false },
+          { text: "Phát sóng Wi-Fi ra vườn", isCorrect: false },
+          { text: "Tạo ánh sáng cho cây quang hợp", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT16",
+        category: "Cơ cấu chấp hành",
+        prompt: "Muốn dùng ESP32 (3.3V) để bật tắt bóng đèn điện lưới 220V an toàn, ta cần thêm thiết bị trung gian nào?",
+        options: [
+          { text: "Module Relay (rơ-le)", isCorrect: true },
+          { text: "Cảm biến nhiệt độ", isCorrect: false },
+          { text: "Màn hình LCD", isCorrect: false },
+          { text: "Dây cáp USB", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT17",
+        category: "Cơ cấu chấp hành",
+        prompt: "Còi Buzzer gắn trong mạch cảnh báo cháy có nhiệm vụ gì?",
+        options: [
+          { text: "Phát ra âm thanh cảnh báo", isCorrect: true },
+          { text: "Đo nồng độ khói", isCorrect: false },
+          { text: "Kết nối mạng Internet", isCorrect: false },
+          { text: "Lưu trữ lịch sử cảnh báo", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT18",
+        category: "Cơ cấu chấp hành",
+        prompt: "Động cơ Servo nhỏ (như SG90) thường dùng trong mô hình cửa tự động để làm gì?",
+        options: [
+          { text: "Quay đóng/mở cửa theo góc định sẵn", isCorrect: true },
+          { text: "Đo nhiệt độ không khí", isCorrect: false },
+          { text: "Hiển thị giờ hiện tại", isCorrect: false },
+          { text: "Thu tín hiệu thẻ từ", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT19",
+        category: "Hiển thị",
+        prompt: "Màn hình LCD 16x2 hoặc OLED gắn trên thiết bị IoT dùng để làm gì?",
+        options: [
+          { text: "Hiển thị chữ, số và thông số đo trực tiếp tại chỗ", isCorrect: true },
+          { text: "Thay thế bộ nguồn cấp điện", isCorrect: false },
+          { text: "Cảm nhận chuyển động của người", isCorrect: false },
+          { text: "Khuếch đại sóng Wi-Fi", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT20",
+        category: "Phần cứng cơ bản",
+        prompt: "Chân ký hiệu GND trên mọi board mạch điện tử có nghĩa là gì?",
+        options: [
+          { text: "Chân nối đất / cực âm chung (0V)", isCorrect: true },
+          { text: "Chân nguồn dương 220V", isCorrect: false },
+          { text: "Chân cắm thẻ nhớ", isCorrect: false },
+          { text: "Chân gắn ăng-ten", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT21",
+        category: "Phần cứng cơ bản",
+        prompt: "Khi đấu đèn LED đơn vào chân vi điều khiển, vì sao cần mắc thêm điện trở nối tiếp?",
+        options: [
+          { text: "Để hạn chế dòng điện, tránh làm cháy đèn LED", isCorrect: true },
+          { text: "Để đèn LED phát ra âm thanh", isCorrect: false },
+          { text: "Để tăng điện áp lên 220V", isCorrect: false },
+          { text: "Để đèn LED tự kết nối Bluetooth", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT22",
+        category: "Phần cứng cơ bản",
+        prompt: "Breadboard (bo test cắm dây) giúp ích gì khi thực hành lắp mạch IoT?",
+        options: [
+          { text: "Cắm thử linh kiện nhanh chóng mà không cần hàn thiếc", isCorrect: true },
+          { text: "Biến điện 1 chiều thành điện 3 pha", isCorrect: false },
+          { text: "Tự động viết chương trình C++", isCorrect: false },
+          { text: "Thay thế máy tính cá nhân", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT23",
+        category: "Phần cứng cơ bản",
+        prompt: "Cổng USB trên board Arduino hoặc ESP32 thường dùng để làm gì?",
+        options: [
+          { text: "Cấp nguồn 5V và nạp chương trình từ máy tính", isCorrect: true },
+          { text: "Đo nhiệt độ môi trường", isCorrect: false },
+          { text: "Cắm trực tiếp động cơ 3 pha", isCorrect: false },
+          { text: "Thu sóng truyền hình", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT24",
+        category: "Tín hiệu cơ bản",
+        prompt: "Nút nhấn (Button) cung cấp loại tín hiệu nào cho vi điều khiển?",
+        options: [
+          { text: "Tín hiệu số (Digital: nhấn hoặc không nhấn)", isCorrect: true },
+          { text: "Tín hiệu video độ nét cao", isCorrect: false },
+          { text: "Tín hiệu sóng vệ tinh", isCorrect: false },
+          { text: "Tín hiệu điện xoay chiều 3 pha", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT25",
+        category: "Tín hiệu cơ bản",
+        prompt: "Kỹ thuật điều chế độ rộng xung PWM thường dùng để làm gì?",
+        options: [
+          { text: "Chỉnh độ sáng đèn LED hoặc tốc độ quạt DC", isCorrect: true },
+          { text: "Đọc thẻ từ chấm công", isCorrect: false },
+          { text: "Đo độ ẩm không khí", isCorrect: false },
+          { text: "Nạp lại pin điện thoại", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT26",
+        category: "Kết nối không dây",
+        prompt: "Công nghệ nào giúp điện thoại kết nối không dây tầm gần với thiết bị đeo tay, đồng hồ thông minh?",
+        options: [
+          { text: "Bluetooth / BLE", isCorrect: true },
+          { text: "Cáp mạng LAN", isCorrect: false },
+          { text: "Cáp HDMI", isCorrect: false },
+          { text: "Đường dây điện thoại bàn", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT27",
+        category: "Kết nối không dây",
+        prompt: "Thẻ từ dùng để quẹt mở cửa chung cư hoặc chấm công hoạt động nhờ công nghệ nào?",
+        options: [
+          { text: "RFID", isCorrect: true },
+          { text: "Sóng siêu âm", isCorrect: false },
+          { text: "Cảm biến nhiệt độ", isCorrect: false },
+          { text: "Động cơ bước", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT28",
+        category: "Kết nối không dây",
+        prompt: "Muốn thiết bị IoT ở trang trại rộng gửi dữ liệu đi xa vài kilômét mà ít tốn pin, ta ưu tiên công nghệ nào?",
+        options: [
+          { text: "LoRa", isCorrect: true },
+          { text: "Hồng ngoại điều khiển TV", isCorrect: false },
+          { text: "Cáp USB nối dài", isCorrect: false },
+          { text: "Bluetooth tầm gần", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT29",
+        category: "Giao thức IoT",
+        prompt: "Trong các giao thức mạng dưới đây, giao thức nào rất gọn nhẹ và phổ biến nhất cho thiết bị IoT gửi dữ liệu cảm biến?",
+        options: [
+          { text: "MQTT", isCorrect: true },
+          { text: "HDMI", isCorrect: false },
+          { text: "MP3", isCorrect: false },
+          { text: "PDF", isCorrect: false }
+        ]
+      },
+      {
+        id: "LT30",
+        category: "Phần mềm lập trình",
+        prompt: "Phần mềm miễn phí phổ biến nhất dùng để viết và nạp code cho Arduino và ESP32 là gì?",
+        options: [
+          { text: "Arduino IDE", isCorrect: true },
+          { text: "Microsoft Paint", isCorrect: false },
+          { text: "Windows Media Player", isCorrect: false },
+          { text: "Adobe Photoshop", isCorrect: false }
+        ]
       }
-      return h >>> 0;
-    }
+    ];
 
-    function createSeededRandom(seed) {
-      let a = seed >>> 0;
-      return function() {
-        a |= 0;
-        a = (a + 0x6D2B79F5) | 0;
-        let t = Math.imul(a ^ (a >>> 15), 1 | a);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-      };
-    }
-
-    function shuffleWithRng(arr, rng) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(rng() * (i + 1));
-        const tmp = copy[i];
-        copy[i] = copy[j];
-        copy[j] = tmp;
-      }
-      return copy;
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-    }
+    const QUESTION_BANKS = {
+      EE24: QUESTION_BANK_EE24,
+      EE25: QUESTION_BANK_EE25
+    };
 
     // =========================================================================
     // TRẠNG THÁI ỨNG DỤNG
@@ -866,7 +1208,8 @@
       currentIndex: 0,
       selectedOptionIndex: null,
       answers: [],
-      questionTimeLeft: EXAM_CONFIG.SECONDS_PER_QUESTION,
+      activeTrack: EXAM_CONFIG.TRACKS.EE24,
+      questionTimeLeft: EXAM_CONFIG.TRACKS.EE24.secondsPerQuestion,
       totalElapsedSec: 0,
       questionTimerId: null,
       totalTimerId: null,
@@ -877,6 +1220,7 @@
       submitReason: "Hoàn thành bài thi",
       lastPayload: null,
       rankingRows: [],
+      rankingTrack: "EE24",
       rankingFilter: "ALL"
     };
 
@@ -896,6 +1240,7 @@
 
       loginView: document.getElementById("loginView"),
       loginExamTitle: document.getElementById("loginExamTitle"),
+      loginTrackBadge: document.getElementById("loginTrackBadge"),
       startExamForm: document.getElementById("startExamForm"),
       inputName: document.getElementById("inputName"),
       inputMssv: document.getElementById("inputMssv"),
@@ -903,7 +1248,6 @@
       inputPasscode: document.getElementById("inputPasscode"),
       loginError: document.getElementById("loginError"),
       ruleTotalQuestions: document.getElementById("ruleTotalQuestions"),
-      rulePerQuestion: document.getElementById("rulePerQuestion"),
       ruleMaxViolations: document.getElementById("ruleMaxViolations"),
 
       examView: document.getElementById("examView"),
@@ -945,6 +1289,8 @@
       rankStatTop: document.getElementById("rankStatTop"),
       rankStatAvg: document.getElementById("rankStatAvg"),
       rankStatClean: document.getElementById("rankStatClean"),
+      rankingHeaderTitle: document.getElementById("rankingHeaderTitle"),
+      rankingTrackTabs: document.getElementById("rankingTrackTabs"),
       rankingClassFilters: document.getElementById("rankingClassFilters"),
       rankingUpdatedAt: document.getElementById("rankingUpdatedAt"),
       rankingAlert: document.getElementById("rankingAlert"),
@@ -1011,14 +1357,25 @@
       }
     }
 
+    function syncTrackUIForClass(className) {
+      const track = getTrackByClass(className);
+      const bank = QUESTION_BANKS[track.id] || QUESTION_BANK_EE24;
+      el.ruleTotalQuestions.textContent = `${bank.length} câu hỏi`;
+      if (el.loginTrackBadge) {
+        el.loginTrackBadge.textContent = track.badgeText;
+        el.loginTrackBadge.className = track.id === "EE25"
+          ? "px-2.5 py-0.5 rounded-full bg-teal-400/25 text-teal-100 text-xs font-semibold border border-teal-300/35"
+          : "px-2.5 py-0.5 rounded-full bg-indigo-400/25 text-indigo-100 text-xs font-semibold border border-indigo-300/35";
+      }
+    }
+
     function syncConfigToUI() {
-      const totalQ = QUESTION_BANK.length;
       el.headerExamTitle.textContent = EXAM_CONFIG.EXAM_TITLE;
       el.loginExamTitle.textContent = EXAM_CONFIG.EXAM_TITLE;
-      el.ruleTotalQuestions.textContent = `${totalQ} câu hỏi`;
-      el.rulePerQuestion.textContent = `${EXAM_CONFIG.SECONDS_PER_QUESTION} giây/câu`;
       el.ruleMaxViolations.textContent = `${EXAM_CONFIG.MAX_VIOLATIONS} lần`;
       el.headerMaxViolations.textContent = String(EXAM_CONFIG.MAX_VIOLATIONS);
+      syncTrackUIForClass(el.inputClass.value);
+      renderRankingTrackControls();
     }
 
     function updateNavTabStyles(viewName) {
@@ -1085,6 +1442,35 @@
     // =========================================================================
     // BẢNG XẾP HẠNG TRỰC TIẾP TỪ SUPABASE
     // =========================================================================
+    function renderRankingTrackControls() {
+      const track = EXAM_CONFIG.TRACKS[state.rankingTrack] || EXAM_CONFIG.TRACKS.EE24;
+      if (el.rankingHeaderTitle) {
+        el.rankingHeaderTitle.textContent = `Bảng Xếp Hạng — ${track.name}`;
+      }
+      if (el.rankingTrackTabs) {
+        el.rankingTrackTabs.querySelectorAll("button[data-track-tab]").forEach((btn) => {
+          const isActive = btn.getAttribute("data-track-tab") === track.id;
+          const activeColor = track.id === "EE25" ? "bg-teal-600 text-white" : "bg-indigo-600 text-white";
+          btn.className = isActive
+            ? `rank-track-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold ${activeColor} shadow-xs transition cursor-pointer`
+            : "rank-track-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+        });
+      }
+      if (el.rankingClassFilters) {
+        const filters = [{ value: "ALL", label: `Tất cả ${track.id}` }].concat(
+          track.classes.map((c) => ({ value: c, label: c }))
+        );
+        const accentText = track.id === "EE25" ? "text-teal-700" : "text-indigo-700";
+        el.rankingClassFilters.innerHTML = filters.map((f) => {
+          const active = state.rankingFilter === f.value;
+          const cls = active
+            ? `rank-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white ${accentText} shadow-xs cursor-pointer`
+            : "rank-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer";
+          return `<button type="button" data-class-filter="${escapeHtml(f.value)}" class="${cls}">${escapeHtml(f.label)}</button>`;
+        }).join("");
+      }
+    }
+
     async function fetchRanking(silent) {
       if (!hasSupabaseConfig()) {
         el.rankingAlert.className = "p-4 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-xs sm:text-sm";
@@ -1100,7 +1486,8 @@
       const baseUrl = EXAM_CONFIG.SUPABASE_URL.trim().replace(/\/+$/, "");
       const table = (EXAM_CONFIG.SUPABASE_TABLE || "iot_exam_submissions").trim();
       const apiKey = EXAM_CONFIG.SUPABASE_ANON_KEY.trim();
-      const passcode = encodeURIComponent(EXAM_CONFIG.PASSCODE.toUpperCase());
+      const track = EXAM_CONFIG.TRACKS[state.rankingTrack] || EXAM_CONFIG.TRACKS.EE24;
+      const passcode = encodeURIComponent(track.passcode.toUpperCase());
       const selectCols = "mssv,full_name,class_name,score_ten,correct_count,total_questions,duration_sec,violations,submitted_at";
       const orderCols = "score_ten.desc,violations.asc,duration_sec.asc,submitted_at.asc";
       const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?select=${selectCols}&passcode=eq.${passcode}&order=${orderCols}&limit=200`;
@@ -1182,9 +1569,13 @@
           ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[11px]">0</span>`
           : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold text-[11px]">${vCount} lần</span>`;
 
-        const classPill = String(row.class_name) === "EE-24A"
-          ? `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-semibold text-xs border border-indigo-200">EE-24A</span>`
-          : `<span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 font-semibold text-xs border border-sky-200">EE-24B</span>`;
+        const clsName = String(row.class_name || "");
+        let classPillClass = "bg-slate-100 text-slate-700 border-slate-200";
+        if (clsName === "EE-24A") classPillClass = "bg-indigo-50 text-indigo-700 border-indigo-200";
+        else if (clsName === "EE-24B") classPillClass = "bg-sky-50 text-sky-700 border-sky-200";
+        else if (clsName === "EE25AA") classPillClass = "bg-teal-50 text-teal-700 border-teal-200";
+        else if (clsName === "EE25AE") classPillClass = "bg-cyan-50 text-cyan-700 border-cyan-200";
+        const classPill = `<span class="px-2 py-0.5 rounded-md ${classPillClass} font-semibold text-xs border">${escapeHtml(clsName)}</span>`;
 
         return `
           <tr class="${isMe ? "bg-indigo-50/70" : "hover:bg-slate-50/80"} transition">
@@ -1229,13 +1620,17 @@
       state.totalElapsedSec = 0;
       state.submitReason = "Hoàn thành bài thi";
 
+      const track = getTrackByClass(className);
+      state.activeTrack = track;
+      const questionBank = QUESTION_BANKS[track.id] || QUESTION_BANK_EE24;
+
       // Seed ngẫu nhiên hoàn toàn từ MSSV + Mã ca thi để đảo 30 câu & 4 đáp án A/B/C/D
       const seedStr = `${mssv.toUpperCase()}|${passcode.toUpperCase()}`;
       const seedNum = hashString(seedStr);
       const rng = createSeededRandom(seedNum);
-      state.examCode = `EE24-${String(seedNum % 10000).padStart(4, "0")}`;
+      state.examCode = `${track.examPrefix}-${String(seedNum % 10000).padStart(4, "0")}`;
 
-      state.questions = shuffleWithRng(QUESTION_BANK, rng).map((q) => ({
+      state.questions = shuffleWithRng(questionBank, rng).map((q) => ({
         ...q,
         options: shuffleWithRng(q.options, rng)
       }));
@@ -1273,7 +1668,7 @@
 
     function startQuestionTimer() {
       if (state.questionTimerId) clearInterval(state.questionTimerId);
-      const limit = Number(EXAM_CONFIG.SECONDS_PER_QUESTION) || 30;
+      const limit = Number(state.activeTrack && state.activeTrack.secondsPerQuestion) || 20;
       state.questionTimeLeft = limit;
       updateQuestionTimerUI(limit);
 
@@ -1362,7 +1757,7 @@
 
     function commitCurrentAnswerAndAdvance(isTimeout) {
       const q = state.questions[state.currentIndex];
-      const limit = Number(EXAM_CONFIG.SECONDS_PER_QUESTION) || 30;
+      const limit = Number(state.activeTrack && state.activeTrack.secondsPerQuestion) || 20;
       const timeSpentSec = Math.max(0, limit - Math.max(0, state.questionTimeLeft));
       const chosenOpt = state.selectedOptionIndex !== null ? q.options[state.selectedOptionIndex] : null;
       const correctOpt = q.options.find((o) => o.isCorrect);
@@ -1658,6 +2053,12 @@
     });
 
     el.viewRankingFromResultBtn.addEventListener("click", () => {
+      if (state.lastPayload && state.lastPayload.class_name) {
+        const stuTrack = getTrackByClass(state.lastPayload.class_name);
+        state.rankingTrack = stuTrack.id;
+        state.rankingFilter = "ALL";
+        renderRankingTrackControls();
+      }
       switchView("ranking");
     });
 
@@ -1670,16 +2071,26 @@
       else stopRankingAutoRefresh();
     });
 
+    el.inputClass.addEventListener("change", () => {
+      syncTrackUIForClass(el.inputClass.value);
+    });
+
+    el.rankingTrackTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-track-tab]");
+      if (!btn) return;
+      const nextTrack = btn.getAttribute("data-track-tab");
+      if (!nextTrack || nextTrack === state.rankingTrack) return;
+      state.rankingTrack = nextTrack;
+      state.rankingFilter = "ALL";
+      renderRankingTrackControls();
+      fetchRanking(false);
+    });
+
     el.rankingClassFilters.addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-class-filter]");
       if (!btn) return;
       state.rankingFilter = btn.getAttribute("data-class-filter");
-      el.rankingClassFilters.querySelectorAll("button[data-class-filter]").forEach((b) => {
-        const active = b.getAttribute("data-class-filter") === state.rankingFilter;
-        b.className = active
-          ? "rank-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs cursor-pointer"
-          : "rank-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer";
-      });
+      renderRankingTrackControls();
       renderRankingTable();
     });
 
@@ -1696,8 +2107,9 @@
         return;
       }
 
-      if (passcode !== EXAM_CONFIG.PASSCODE.toUpperCase()) {
-        el.loginError.textContent = "Mã ca thi không chính xác. Vui lòng kiểm tra lại mã giảng viên cung cấp.";
+      const track = getTrackByClass(className);
+      if (passcode !== track.passcode.toUpperCase()) {
+        el.loginError.textContent = `Mã ca thi không khớp với lớp ${className} (${track.name}). Vui lòng kiểm tra lại mã giảng viên cung cấp.`;
         el.loginError.classList.remove("hidden");
         return;
       }
