@@ -80,6 +80,18 @@
         </div>
       </div>
 
+      <!-- Public Navigation Tabs (Hidden while taking exam) -->
+      <nav id="headerNavTabs" class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl shrink-0">
+        <button id="navExamBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs transition cursor-pointer">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Làm bài</span>
+        </button>
+        <button id="navRankingBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+          <i data-lucide="trophy" class="w-3.5 h-3.5 text-amber-500"></i>
+          <span>Ranking</span>
+        </button>
+      </nav>
+
       <!-- Exam Live Status Badges (Shown during exam) -->
       <div id="headerExamStats" class="hidden items-center gap-2 sm:gap-3 shrink-0">
         <div id="violationBadge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold border border-slate-200" title="Số lần rời khỏi tab thi">
@@ -292,6 +304,10 @@
           <!-- Actions -->
           <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
             <div class="flex flex-wrap items-center gap-2">
+              <button id="viewRankingFromResultBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold shadow-xs transition cursor-pointer">
+                <i data-lucide="trophy" class="w-4 h-4"></i>
+                <span>Xem Bảng Xếp Hạng</span>
+              </button>
               <button id="downloadReceiptBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition cursor-pointer">
                 <i data-lucide="download" class="w-4 h-4"></i>
                 <span>Tải biên bản (.json)</span>
@@ -306,6 +322,93 @@
 
           <!-- Optional Detailed Review (Controlled by EXAM_CONFIG.SHOW_REVIEW_AFTER_SUBMIT) -->
           <div id="reviewContainer" class="hidden space-y-3 pt-3 border-t border-slate-200"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: LIVE RANKING / LEADERBOARD ==================== -->
+    <section id="rankingView" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 px-6 py-5 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-amber-400/20 border border-amber-300/30 text-amber-300 flex items-center justify-center shrink-0">
+              <i data-lucide="trophy" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">Bảng Xếp Hạng Trực Tiếp — EE-24A &amp; EE-24B</h2>
+              <p class="text-xs sm:text-sm text-indigo-200">
+                Xếp hạng theo Điểm cao nhất → Ít vi phạm nhất → Thời gian nhanh nhất
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold cursor-pointer select-none">
+              <input id="autoRefreshRanking" type="checkbox" checked class="rounded text-emerald-500" />
+              <span>Tự cập nhật (10s)</span>
+            </label>
+            <button id="refreshRankingBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white text-slate-900 hover:bg-indigo-50 text-xs font-bold transition cursor-pointer">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Làm mới</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-5">
+          <!-- Stats Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500">Tổng đã nộp</div>
+              <div id="rankStatTotal" class="text-xl font-extrabold text-slate-900 font-mono mt-0.5">0</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+              <div class="text-xs text-emerald-700">Điểm cao nhất</div>
+              <div id="rankStatTop" class="text-xl font-extrabold text-emerald-700 font-mono mt-0.5">0.00</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200">
+              <div class="text-xs text-indigo-700">Điểm trung bình</div>
+              <div id="rankStatAvg" class="text-xl font-extrabold text-indigo-700 font-mono mt-0.5">0.00</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500">Bài 0 vi phạm</div>
+              <div id="rankStatClean" class="text-xl font-extrabold text-slate-900 font-mono mt-0.5">0</div>
+            </div>
+          </div>
+
+          <!-- Filter Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div id="rankingClassFilters" class="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+              <button type="button" data-class-filter="ALL" class="rank-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs cursor-pointer">Tất cả</button>
+              <button type="button" data-class-filter="EE-24A" class="rank-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer">EE-24A</button>
+              <button type="button" data-class-filter="EE-24B" class="rank-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer">EE-24B</button>
+            </div>
+            <div id="rankingUpdatedAt" class="text-xs text-slate-400 font-mono">Đang tải dữ liệu...</div>
+          </div>
+
+          <!-- Status / Error Message -->
+          <div id="rankingAlert" class="hidden p-4 rounded-xl border text-xs sm:text-sm"></div>
+
+          <!-- Leaderboard Table -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px] tracking-wider">
+                  <th class="py-3 px-3.5 font-bold w-16 text-center">Hạng</th>
+                  <th class="py-3 px-3.5 font-bold">Sinh viên</th>
+                  <th class="py-3 px-3.5 font-bold">Lớp</th>
+                  <th class="py-3 px-3.5 font-bold text-right">Điểm</th>
+                  <th class="py-3 px-3.5 font-bold text-center hidden sm:table-cell">Đúng</th>
+                  <th class="py-3 px-3.5 font-bold text-right">Thời gian</th>
+                  <th class="py-3 px-3.5 font-bold text-center">Rời tab</th>
+                </tr>
+              </thead>
+              <tbody id="rankingTableBody" class="divide-y divide-slate-100 bg-white">
+                <tr>
+                  <td colspan="7" class="py-8 text-center text-slate-400">Đang tải bảng xếp hạng...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -354,7 +457,7 @@
 
   <script>
     // =========================================================================
-    // CẤU HÌNH CA THI & SUPABASE (CHỈ CẦN DÁN URL + ANON KEY VÀO 2 DÒNG DƯỚI)
+    // CẤU HÌNH CA THI & SUPABASE
     // =========================================================================
     const EXAM_CONFIG = {
       EXAM_TITLE: "Thi Thành Phần Thiết Bị IoT — EE-24A & EE-24B",
@@ -364,9 +467,9 @@
       SHOW_REVIEW_AFTER_SUBMIT: false,  // Giữ false khi thi thật để tránh lộ đáp án
       LOCK_DEVICE_AFTER_SUBMIT: true,   // Khóa không cho làm lại trên cùng trình duyệt sau khi nộp
 
-      // --- KẾT NỐI SUPABASE (Lấy ở Supabase -> Project Settings -> API) ---
-      SUPABASE_URL: "https://rdmzhgvottqtntqftkwa.supabase.co",                 // VD: "https://xxxxxxxxxxxx.supabase.co"
-      SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkbXpoZ3ZvdHRxdG50cWZ0a3dhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NjEwODcsImV4cCI6MjExMjUzNzA4N30.zVWwjplM6NfIbd9L7VKnbIZd0HhfsWzFntx4TV43sdI",            // VD: "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
+      // --- KẾT NỐI SUPABASE ---
+      SUPABASE_URL: "https://rdmzhgvottqtntqftkwa.supabase.co",
+      SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJkbXpoZ3ZvdHRxdG50cWZ0a3dhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NjEwODcsImV4cCI6MjExMjUzNzA4N30.zVWwjplM6NfIbd9L7VKnbIZd0HhfsWzFntx4TV43sdI",
       SUPABASE_TABLE: "iot_exam_submissions",
       SUPABASE_LOG_TABLE: "iot_violation_logs"
     };
@@ -755,7 +858,8 @@
     // TRẠNG THÁI ỨNG DỤNG
     // =========================================================================
     const state = {
-      view: "login", // "login" | "exam" | "result"
+      view: "login", // "login" | "exam" | "result" | "ranking"
+      lastNonRankingView: "login",
       student: { name: "", mssv: "", className: "EE-24A", passcode: "" },
       examCode: "",
       questions: [],
@@ -766,11 +870,14 @@
       totalElapsedSec: 0,
       questionTimerId: null,
       totalTimerId: null,
+      rankingTimerId: null,
       violations: 0,
       violationLogs: [],
       lastViolationTs: 0,
       submitReason: "Hoàn thành bài thi",
-      lastPayload: null
+      lastPayload: null,
+      rankingRows: [],
+      rankingFilter: "ALL"
     };
 
     // =========================================================================
@@ -779,6 +886,9 @@
     const el = {
       watermarkLayer: document.getElementById("watermarkLayer"),
       headerExamTitle: document.getElementById("headerExamTitle"),
+      headerNavTabs: document.getElementById("headerNavTabs"),
+      navExamBtn: document.getElementById("navExamBtn"),
+      navRankingBtn: document.getElementById("navRankingBtn"),
       headerExamStats: document.getElementById("headerExamStats"),
       headerViolationCount: document.getElementById("headerViolationCount"),
       headerMaxViolations: document.getElementById("headerMaxViolations"),
@@ -823,9 +933,22 @@
       syncStatusTitle: document.getElementById("syncStatusTitle"),
       syncStatusDesc: document.getElementById("syncStatusDesc"),
       retrySyncBtn: document.getElementById("retrySyncBtn"),
+      viewRankingFromResultBtn: document.getElementById("viewRankingFromResultBtn"),
       downloadReceiptBtn: document.getElementById("downloadReceiptBtn"),
       toggleReviewBtn: document.getElementById("toggleReviewBtn"),
       reviewContainer: document.getElementById("reviewContainer"),
+
+      rankingView: document.getElementById("rankingView"),
+      autoRefreshRanking: document.getElementById("autoRefreshRanking"),
+      refreshRankingBtn: document.getElementById("refreshRankingBtn"),
+      rankStatTotal: document.getElementById("rankStatTotal"),
+      rankStatTop: document.getElementById("rankStatTop"),
+      rankStatAvg: document.getElementById("rankStatAvg"),
+      rankStatClean: document.getElementById("rankStatClean"),
+      rankingClassFilters: document.getElementById("rankingClassFilters"),
+      rankingUpdatedAt: document.getElementById("rankingUpdatedAt"),
+      rankingAlert: document.getElementById("rankingAlert"),
+      rankingTableBody: document.getElementById("rankingTableBody"),
 
       warningModal: document.getElementById("warningModal"),
       warningModalMessage: document.getElementById("warningModalMessage"),
@@ -898,16 +1021,56 @@
       el.headerMaxViolations.textContent = String(EXAM_CONFIG.MAX_VIOLATIONS);
     }
 
+    function updateNavTabStyles(viewName) {
+      const isRank = viewName === "ranking";
+      el.navExamBtn.className = isRank
+        ? "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+        : "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs transition cursor-pointer";
+      el.navRankingBtn.className = isRank
+        ? "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs transition cursor-pointer"
+        : "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+    }
+
+    function stopRankingAutoRefresh() {
+      if (state.rankingTimerId) {
+        clearInterval(state.rankingTimerId);
+        state.rankingTimerId = null;
+      }
+    }
+
+    function startRankingAutoRefresh() {
+      stopRankingAutoRefresh();
+      if (state.view === "ranking" && el.autoRefreshRanking.checked) {
+        state.rankingTimerId = setInterval(() => {
+          fetchRanking(true);
+        }, 10000);
+      }
+    }
+
     function switchView(viewName) {
+      if (viewName === "login" || viewName === "result") {
+        state.lastNonRankingView = viewName;
+      }
       state.view = viewName;
       el.loginView.classList.toggle("hidden", viewName !== "login");
       el.examView.classList.toggle("hidden", viewName !== "exam");
       el.resultView.classList.toggle("hidden", viewName !== "result");
+      el.rankingView.classList.toggle("hidden", viewName !== "ranking");
 
       const isExam = viewName === "exam";
       el.headerExamStats.classList.toggle("hidden", !isExam);
       el.headerExamStats.classList.toggle("flex", isExam);
+      el.headerNavTabs.classList.toggle("hidden", isExam);
+      el.headerNavTabs.classList.toggle("flex", !isExam);
       el.watermarkLayer.classList.toggle("hidden", !isExam);
+      updateNavTabStyles(viewName);
+
+      if (viewName === "ranking") {
+        fetchRanking(false);
+        startRankingAutoRefresh();
+      } else {
+        stopRankingAutoRefresh();
+      }
     }
 
     function renderWatermark(mssv, name, className) {
@@ -920,10 +1083,141 @@
     }
 
     // =========================================================================
+    // BẢNG XẾP HẠNG TRỰC TIẾP TỪ SUPABASE
+    // =========================================================================
+    async function fetchRanking(silent) {
+      if (!hasSupabaseConfig()) {
+        el.rankingAlert.className = "p-4 rounded-xl border border-amber-200 bg-amber-50 text-amber-900 text-xs sm:text-sm";
+        el.rankingAlert.textContent = "Chưa cấu hình Supabase URL / Anon Key trong EXAM_CONFIG.";
+        el.rankingAlert.classList.remove("hidden");
+        return;
+      }
+
+      if (!silent) {
+        el.rankingUpdatedAt.textContent = "Đang tải...";
+      }
+
+      const baseUrl = EXAM_CONFIG.SUPABASE_URL.trim().replace(/\/+$/, "");
+      const table = (EXAM_CONFIG.SUPABASE_TABLE || "iot_exam_submissions").trim();
+      const apiKey = EXAM_CONFIG.SUPABASE_ANON_KEY.trim();
+      const passcode = encodeURIComponent(EXAM_CONFIG.PASSCODE.toUpperCase());
+      const selectCols = "mssv,full_name,class_name,score_ten,correct_count,total_questions,duration_sec,violations,submitted_at";
+      const orderCols = "score_ten.desc,violations.asc,duration_sec.asc,submitted_at.asc";
+      const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?select=${selectCols}&passcode=eq.${passcode}&order=${orderCols}&limit=200`;
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "GET",
+          headers: {
+            "apikey": apiKey,
+            "Authorization": `Bearer ${apiKey}`
+          }
+        });
+
+        if (!res.ok) {
+          el.rankingAlert.className = "p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-900 text-xs sm:text-sm";
+          el.rankingAlert.textContent = `Không thể tải bảng xếp hạng (HTTP ${res.status}). Hãy đảm bảo đã bật policy SELECT cho bảng ${table} trên Supabase.`;
+          el.rankingAlert.classList.remove("hidden");
+          return;
+        }
+
+        const rows = await res.json();
+        state.rankingRows = Array.isArray(rows) ? rows : [];
+        el.rankingAlert.classList.add("hidden");
+        el.rankingUpdatedAt.textContent = `Cập nhật lúc ${new Date().toLocaleTimeString("vi-VN")}`;
+        renderRankingTable();
+      } catch (err) {
+        el.rankingAlert.className = "p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-900 text-xs sm:text-sm";
+        el.rankingAlert.textContent = "Lỗi kết nối mạng khi tải bảng xếp hạng. Bấm 'Làm mới' để thử lại.";
+        el.rankingAlert.classList.remove("hidden");
+      }
+    }
+
+    function renderRankingTable() {
+      const filter = state.rankingFilter;
+      const filtered = filter === "ALL"
+        ? state.rankingRows
+        : state.rankingRows.filter((r) => String(r.class_name).toUpperCase() === filter);
+
+      // Cập nhật thống kê nhanh
+      const total = filtered.length;
+      el.rankStatTotal.textContent = String(total);
+      if (total > 0) {
+        const scores = filtered.map((r) => Number(r.score_ten) || 0);
+        const topScore = Math.max(...scores);
+        const avgScore = scores.reduce((acc, v) => acc + v, 0) / total;
+        const cleanCount = filtered.filter((r) => (Number(r.violations) || 0) === 0).length;
+        el.rankStatTop.textContent = topScore.toFixed(2);
+        el.rankStatAvg.textContent = avgScore.toFixed(2);
+        el.rankStatClean.textContent = String(cleanCount);
+      } else {
+        el.rankStatTop.textContent = "0.00";
+        el.rankStatAvg.textContent = "0.00";
+        el.rankStatClean.textContent = "0";
+      }
+
+      if (total === 0) {
+        el.rankingTableBody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-10 px-4 text-center text-slate-400">
+              Chưa có sinh viên nào nộp bài${filter !== "ALL" ? ` ở lớp ${escapeHtml(filter)}` : ""} (hoặc chưa bật quyền đọc SELECT trên Supabase).
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const myMssv = state.lastPayload ? String(state.lastPayload.mssv).toUpperCase() : "";
+
+      el.rankingTableBody.innerHTML = filtered.map((row, idx) => {
+        const rank = idx + 1;
+        const isMe = myMssv && String(row.mssv).toUpperCase() === myMssv;
+        const vCount = Number(row.violations) || 0;
+        let rankBadge = `<span class="font-mono font-bold text-slate-500">#${rank}</span>`;
+        if (rank === 1) rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-100 text-amber-700 font-extrabold text-xs border border-amber-300">1</span>`;
+        else if (rank === 2) rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-slate-200 text-slate-700 font-extrabold text-xs border border-slate-300">2</span>`;
+        else if (rank === 3) rankBadge = `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-orange-100 text-orange-700 font-extrabold text-xs border border-orange-300">3</span>`;
+
+        const violationPill = vCount === 0
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[11px]">0</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold text-[11px]">${vCount} lần</span>`;
+
+        const classPill = String(row.class_name) === "EE-24A"
+          ? `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-semibold text-xs border border-indigo-200">EE-24A</span>`
+          : `<span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 font-semibold text-xs border border-sky-200">EE-24B</span>`;
+
+        return `
+          <tr class="${isMe ? "bg-indigo-50/70" : "hover:bg-slate-50/80"} transition">
+            <td class="py-3 px-3.5 text-center">${rankBadge}</td>
+            <td class="py-3 px-3.5">
+              <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                <span>${escapeHtml(row.full_name)}</span>
+                ${isMe ? `<span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px] font-bold">Bạn</span>` : ""}
+              </div>
+              <div class="text-xs text-slate-500 font-mono">${escapeHtml(row.mssv)}</div>
+            </td>
+            <td class="py-3 px-3.5">${classPill}</td>
+            <td class="py-3 px-3.5 text-right font-mono font-extrabold text-sm sm:text-base ${Number(row.score_ten) >= 8 ? "text-emerald-600" : Number(row.score_ten) >= 5 ? "text-indigo-700" : "text-rose-600"}">
+              ${Number(row.score_ten).toFixed(2)}
+            </td>
+            <td class="py-3 px-3.5 text-center font-mono text-slate-600 hidden sm:table-cell">
+              ${Number(row.correct_count)}/${Number(row.total_questions)}
+            </td>
+            <td class="py-3 px-3.5 text-right font-mono text-slate-600">
+              ${formatMMSS(Number(row.duration_sec) || 0)}
+            </td>
+            <td class="py-3 px-3.5 text-center">${violationPill}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
     // KHỞI TẠO & CHẠY BÀI THI
     // =========================================================================
     function startExam(name, mssv, className, passcode) {
       clearTimers();
+      stopRankingAutoRefresh();
 
       state.student = { name, mssv, className, passcode };
       state.violations = 0;
@@ -1353,6 +1647,42 @@
     // =========================================================================
     // GẮN SỰ KIỆN CHO CÁC NÚT & BIỂU MẪU
     // =========================================================================
+    el.navExamBtn.addEventListener("click", () => {
+      if (state.view === "exam") return;
+      switchView(state.lastNonRankingView || "login");
+    });
+
+    el.navRankingBtn.addEventListener("click", () => {
+      if (state.view === "exam") return;
+      switchView("ranking");
+    });
+
+    el.viewRankingFromResultBtn.addEventListener("click", () => {
+      switchView("ranking");
+    });
+
+    el.refreshRankingBtn.addEventListener("click", () => {
+      fetchRanking(false);
+    });
+
+    el.autoRefreshRanking.addEventListener("change", () => {
+      if (el.autoRefreshRanking.checked) startRankingAutoRefresh();
+      else stopRankingAutoRefresh();
+    });
+
+    el.rankingClassFilters.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-class-filter]");
+      if (!btn) return;
+      state.rankingFilter = btn.getAttribute("data-class-filter");
+      el.rankingClassFilters.querySelectorAll("button[data-class-filter]").forEach((b) => {
+        const active = b.getAttribute("data-class-filter") === state.rankingFilter;
+        b.className = active
+          ? "rank-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-indigo-700 shadow-xs cursor-pointer"
+          : "rank-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer";
+      });
+      renderRankingTable();
+    });
+
     el.startExamForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const name = el.inputName.value.trim();
