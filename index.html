@@ -367,7 +367,8 @@
       // --- KẾT NỐI SUPABASE (Lấy ở Supabase -> Project Settings -> API) ---
       SUPABASE_URL: "",                 // VD: "https://xxxxxxxxxxxx.supabase.co"
       SUPABASE_ANON_KEY: "",            // VD: "eyJhbGciOiJIUzI1NiIsInR5cCI6..."
-      SUPABASE_TABLE: "iot_exam_submissions"
+      SUPABASE_TABLE: "iot_exam_submissions",
+      SUPABASE_LOG_TABLE: "iot_violation_logs"
     };
 
     // =========================================================================
@@ -1152,6 +1153,7 @@
         total_questions: totalQ,
         duration_sec: state.totalElapsedSec,
         violations: state.violations,
+        violation_logs: state.violationLogs,
         submit_reason: reason,
         answers_summary: state.answers.map((a) => ({
           id: a.questionId,
@@ -1201,9 +1203,10 @@
           el.syncStatusTitle.textContent = "Đã lưu điểm thành công lên hệ thống!";
           el.syncStatusDesc.textContent = `MSSV ${payload.mssv} (${payload.class_name}) — Mã đề ${payload.exam_code} — Điểm ${payload.score_ten.toFixed(2)} đã được ghi nhận.`;
         } else if (res.status === 409) {
+          logViolationToSupabase("RETAKE_ATTEMPT_SERVER", `Cố gắng nộp lại bài (HTTP 409) - Điểm lần thi lại: ${payload.score_ten}, vi phạm: ${payload.violations}`);
           el.syncStatusBox.className = "p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 flex items-start gap-3 text-sm";
           el.syncStatusTitle.textContent = "MSSV này đã nộp bài trong ca thi này trước đó!";
-          el.syncStatusDesc.textContent = "Hệ thống chỉ ghi nhận kết quả của lần nộp đầu tiên.";
+          el.syncStatusDesc.textContent = "Hệ thống chỉ ghi nhận kết quả của lần nộp đầu tiên và đã lưu nhật ký (log) lần thi lại này.";
         } else {
           const errText = await res.text().catch(() => "");
           el.syncStatusBox.className = "p-4 rounded-xl border border-rose-200 bg-rose-50 text-rose-900 flex items-start gap-3 text-sm";
@@ -1238,21 +1241,64 @@
     // =========================================================================
     // GIÁM SÁT RỜI TAB, CHỐNG COPY & CHỐNG ĐÓNG NHẦM TRANG
     // =========================================================================
-    function recordViolation(sourceLabel) {
+    async function logViolationToSupabase(eventType, detail, overrideStudent) {
+      if (!hasSupabaseConfig()) return;
+      const stu = overrideStudent || state.student;
+      const baseUrl = EXAM_CONFIG.SUPABASE_URL.trim().replace(/\/+$/, "");
+      const logTable = (EXAM_CONFIG.SUPABASE_LOG_TABLE || "iot_violation_logs").trim();
+      const apiKey = EXAM_CONFIG.SUPABASE_ANON_KEY.trim();
+      const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(logTable)}`;
+      const logPayload = {
+        mssv: stu.mssv || "",
+        full_name: stu.name || "",
+        class_name: stu.className || "",
+        passcode: stu.passcode || "",
+        exam_code: state.examCode || "",
+        event_type: eventType,
+        question_index: state.view === "exam" ? state.currentIndex + 1 : null,
+        violation_count: state.violations,
+        detail: detail || "",
+        user_agent: (navigator.userAgent || "").slice(0, 220)
+      };
+      try {
+        await fetch(endpoint, {
+          method: "POST",
+          keepalive: true,
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": apiKey,
+            "Authorization": `Bearer ${apiKey}`,
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify(logPayload)
+        });
+      } catch (err) {
+        // Không làm gián đoạn giao diện thi nếu lỗi mạng tạm thời
+      }
+    }
+
+    function recordViolation(sourceLabel, eventType) {
       if (state.view !== "exam") return;
       const now = Date.now();
       if (now - state.lastViolationTs < 1200) return;
       state.lastViolationTs = now;
 
       state.violations += 1;
-      state.violationLogs.push({
-        at: new Date().toLocaleTimeString("vi-VN"),
+      const qObj = state.questions[state.currentIndex];
+      const qId = qObj ? qObj.id : "";
+      const entry = {
+        at: new Date().toISOString(),
+        timeLocal: new Date().toLocaleTimeString("vi-VN"),
         questionIndex: state.currentIndex + 1,
+        questionId: qId,
         type: sourceLabel
-      });
+      };
+      state.violationLogs.push(entry);
       el.headerViolationCount.textContent = String(state.violations);
+      logViolationToSupabase(eventType || "TAB_SWITCH", `${sourceLabel} tại câu ${entry.questionIndex} (${qId})`);
 
       if (state.violations >= EXAM_CONFIG.MAX_VIOLATIONS) {
+        logViolationToSupabase("AUTO_SUBMIT_VIOLATION", `Tự động thu bài do vi phạm ${state.violations}/${EXAM_CONFIG.MAX_VIOLATIONS} lần`);
         el.warningModal.classList.add("hidden");
         el.warningModal.classList.remove("flex");
         finishExam(`Tự động thu bài do rời màn hình ${state.violations} lần`);
@@ -1266,18 +1312,19 @@
 
     document.addEventListener("visibilitychange", () => {
       if (document.hidden && state.view === "exam") {
-        recordViolation("Chuyển tab / Ẩn trình duyệt");
+        recordViolation("Chuyển tab / Ẩn trình duyệt", "TAB_SWITCH");
       }
     });
 
     window.addEventListener("blur", () => {
       if (state.view === "exam") {
-        recordViolation("Mất tiêu điểm cửa sổ");
+        recordViolation("Mất tiêu điểm cửa sổ", "WINDOW_BLUR");
       }
     });
 
     window.addEventListener("beforeunload", (e) => {
       if (state.view === "exam") {
+        logViolationToSupabase("EARLY_EXIT_ATTEMPT", `Cố đóng hoặc tải lại trang khi đang ở câu ${state.currentIndex + 1}`);
         e.preventDefault();
         e.returnValue = "";
       }
@@ -1328,6 +1375,12 @@
       // Kiểm tra nếu MSSV này đã hoàn thành bài trên thiết bị này
       const existing = getLocalSavedReceipt(mssv, passcode);
       if (existing) {
+        state.examCode = existing.exam_code || "";
+        logViolationToSupabase(
+          "RETAKE_ATTEMPT_LOCAL",
+          `Cố đăng nhập thi lại trên cùng thiết bị (đã nộp trước đó với điểm ${existing.score_ten})`,
+          { name, mssv, className, passcode }
+        );
         el.loginError.classList.add("hidden");
         renderResultFromPayload(existing, true);
         el.syncStatusBox.className = "p-4 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 flex items-start gap-3 text-sm";
